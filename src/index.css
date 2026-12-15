@@ -1,0 +1,184 @@
+@import 'tailwindcss';
+@import 'react-phone-number-input/style.css';
+
+@theme {
+  --font-sans: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+  /* Team Whibe Figma — deep ocean → bright turquoise */
+  --color-whibe-ocean: #0b4f5a;
+  --color-whibe-deep: #0d6673;
+  --color-whibe-teal: #159aaa;
+  --color-whibe-mint: #2ecfb8;
+  --color-whibe-glow: #7ee8d8;
+  --color-whibe-surface: rgba(255, 255, 255, 0.1);
+  --color-whibe-border: rgba(255, 255, 255, 0.28);
+  --radius-whibe-card: 1.75rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply m-0 min-h-screen font-sans antialiased text-white;
+    background-color: var(--color-whibe-ocean);
+    background-image:
+      radial-gradient(ellipse 80% 60% at 85% 15%, rgba(126, 232, 216, 0.35), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 10% 90%, rgba(13, 102, 115, 0.9), transparent 50%),
+      linear-gradient(128deg, #0a3d48 0%, #0c6270 38%, #18a89a 72%, #3dd4c4 100%);
+    background-attachment: fixed;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.whibe-wordmark {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: #fff;
+}
+
+/* Figma mission / form glass card */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid var(--color-whibe-border);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-radius: var(--radius-whibe-card);
+  box-shadow:
+    0 24px 48px -12px rgba(6, 45, 52, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-panel--countdown {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+}
+
+.phone-field .PhoneInputInput {
+  @apply w-full bg-transparent text-white placeholder:text-white/50 outline-none;
+}
+
+.phone-field .PhoneInputCountrySelect {
+  @apply bg-[var(--color-whibe-deep)] text-white;
+}
+
+/* Miniature in-app UI previews (Figma plan / chat / discover) */
+.app-ui-card {
+  @apply rounded-2xl bg-white text-slate-900 shadow-md ring-1 ring-slate-200/80;
+}
+
+.app-ui-card__title {
+  @apply text-sm font-bold text-[var(--color-whibe-teal)];
+}
+
+.app-ui-card__pill {
+  @apply inline-block rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700;
+}
+
+.app-ui-card__meta {
+  @apply rounded-lg bg-slate-100 px-2 py-1.5 text-slate-700;
+}
+
+.app-ui-chip {
+  @apply inline-block rounded-full border border-slate-200 bg-white px-2 py-0.5 text-slate-700;
+}
+
+.app-ui-chip--active {
+  @apply border-[var(--color-whibe-teal)] bg-teal-50 text-teal-900;
+}
+
+.app-ui-bubble {
+  @apply max-w-[92%] rounded-2xl px-3 py-2;
+}
+
+.app-ui-bubble--received {
+  @apply bg-slate-100 text-slate-800;
+}
+
+.app-ui-bubble--system {
+  @apply bg-slate-50 text-slate-700 ring-1 ring-slate-200;
+}
+
+.app-ui-btn {
+  @apply inline-flex rounded-full px-2.5 py-1 font-semibold;
+}
+
+.app-ui-btn--primary {
+  @apply bg-[var(--color-whibe-teal)] text-white;
+}
+
+.app-ui-btn--ghost {
+  @apply bg-white text-slate-600 ring-1 ring-slate-300;
+}
+
+/* Figma feature screenshots in phone frame */
+.feature-row {
+  display: grid;
+  gap: 1.5rem;
+  padding: 1.25rem;
+  align-items: center;
+}
+
+@media (min-width: 768px) {
+  .feature-row {
+    grid-template-columns: 1fr minmax(220px, 42%);
+    gap: 2rem;
+    padding: 1.75rem 2rem;
+  }
+
+  .feature-row--reverse .feature-row__copy {
+    order: 2;
+  }
+
+  .feature-row--reverse .feature-row__visual {
+    order: 1;
+  }
+}
+
+.feature-row__visual {
+  display: flex;
+  justify-content: center;
+}
+
+.feature-phone {
+  margin: 0;
+  width: 100%;
+  max-width: 280px;
+}
+
+.feature-phone__bezel {
+  border-radius: 1.75rem;
+  padding: 0.4rem;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.08));
+  box-shadow:
+    0 20px 40px -16px rgba(4, 35, 40, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.feature-phone__screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.4rem;
+  object-fit: cover;
+  object-position: top center;
+  background: #f4f6f8;
+}

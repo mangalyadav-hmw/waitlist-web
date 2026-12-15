@@ -1,0 +1,54 @@
+# Whibe waitlist website
+
+## Architecture
+
+- **waitlist-web** (this repo): React + Vite marketing site
+- **Connect** (`../connect`): NestJS API, PostgreSQL `waitlist_registrations` table
+
+## Local development
+
+1. Start Connect (Postgres + Redis) and apply migrations:
+
+   ```bash
+   cd ../connect
+   pnpm prisma:migrate:deploy   # or prisma migrate dev
+   pnpm start:dev
+   ```
+
+2. Configure Connect env (see `.env.example` → Whibe waitlist section):
+
+   - `WHIBE_WAITLIST_LAUNCH_AT` — ISO-8601 launch instant (default uses `Asia/Kolkata`-style offset)
+   - `CORS_ORIGINS` — include the Vite dev origin (e.g. `http://localhost:5173`)
+
+3. Run the website (Vite proxies `/api` → `localhost:3000`):
+
+   ```bash
+   cd ../waitlist-web
+   cp .env.example .env.development
+   npm install
+   npm run dev
+   ```
+
+   Keep **Connect** running (`pnpm start:prod` or `pnpm start:dev` with enough Node heap). If `nest start --watch` runs out of memory, use `NODE_OPTIONS=--max-old-space-size=8192 pnpm exec nest build && pnpm start:prod`.
+
+## API
+
+| Method | Path | Auth |
+|--------|------|------|
+| GET | `/api/v1/public/waitlist/config` | Public |
+| POST | `/api/v1/public/waitlist` | Public (rate limited, CSRF exempt) |
+
+Countdown uses `serverTimeUtc` from the config endpoint so the timer is not tied to the visitor's device clock alone.
+
+## Production
+
+- `waitlist-web/.env.production` sets `VITE_API_BASE_URL=https://api.huemanntech.com/api/v1` (adjust if your API host differs).
+- Connect deploy: `WHIBE_WAITLIST_LAUNCH_AT`, `WHIBE_WAITLIST_*` flags, and `CORS_ORIGINS` including `https://whibe.in`, `https://www.whibe.in` (and `whibe.com` if used). See `connect/k8s/config.env`.
+- Build: `npm run build` — host `dist/` with SPA fallback to `index.html`.
+- **whibe.in on Ubuntu EC2:** step-by-step in [deploy/WHIBE_IN.md](../deploy/WHIBE_IN.md).
+- Launch SMS: export CSV from **Whibe Admin → Waitlist** (`mobile_number` column is E.164).
+- Documented OpenAPI: Connect Swagger at `/api/docs` when enabled.
+
+## Admin overrides (optional)
+
+Insert or update `system_settings` key `whibe.waitlist_config` (JSON) to override launch time, registration toggle, or hero copy without redeploying the API. Environment variables remain the default source of truth.

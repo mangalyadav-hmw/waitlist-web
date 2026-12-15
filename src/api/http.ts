@@ -1,0 +1,89 @@
+import { env } from '../config/env';
+
+function buildUrl(path: string): string {
+  const base = env.apiBaseUrl.replace(/\/$/, '');
+  const suffix = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${suffix}`;
+}
+
+async function parseJsonResponse<T>(response: Response): Promise<{
+  success?: boolean;
+  message?: string;
+  data?: T;
+}> {
+  const text = await response.text();
+  if (!text) {
+    throw new ApiError('Empty response from server', response.status);
+  }
+  try {
+    return JSON.parse(text) as { success?: boolean; message?: string; data?: T };
+  } catch {
+    throw new ApiError('Invalid response from server', response.status);
+  }
+}
+
+export class ApiError extends Error {
+  statusCode?: number;
+
+  constructor(message: string, statusCode?: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.statusCode = statusCode;
+  }
+}
+
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the API. Start Connect (port 3000) and refresh this page.',
+      0,
+    );
+  }
+
+  const json = await parseJsonResponse<T>(response);
+
+  if (!response.ok || json.success === false) {
+    throw new ApiError(json.message ?? 'Request failed', response.status);
+  }
+
+  return json.data as T;
+}
+
+const REQUEST_TIMEOUT_MS = 15_000;
+
+export async function apiGet<T>(path: string): Promise<T> {
+  let response: Response;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    response = await fetch(buildUrl(path), {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the API. Start Connect (port 3000) and refresh this page.',
+      0,
+    );
+  } finally {
+    window.clearTimeout(timeout);
+  }
+
+  const json = await parseJsonResponse<T>(response);
+
+  if (!response.ok || json.success === false) {
+    throw new ApiError(json.message ?? 'Request failed', response.status);
+  }
+
+  return json.data as T;
+}
