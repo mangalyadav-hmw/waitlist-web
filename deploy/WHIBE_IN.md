@@ -27,23 +27,15 @@ https://whibe.in,https://www.whibe.in
 
 Updated in `connect/k8s/config.env` and `.env.deploy.example` in this monorepo. Without this, the browser blocks `POST /public/waitlist`.
 
-## 4. First-time server setup (SSH in as `ubuntu`)
+## 4. Server setup from GitHub (recommended)
 
-From your laptop (replace `PUBLIC_IP`):
+See **[SERVER_CLONE.md](./SERVER_CLONE.md)** — clone `waitlist-web` on the instance and run `deploy/server-clone-setup.sh`.
 
-```bash
-scp -r e:/Projects/waitlist-web/deploy ubuntu@PUBLIC_IP:~/whibe-waitlist-deploy
-ssh ubuntu@PUBLIC_IP
-chmod +x ~/whibe-waitlist-deploy/server-bootstrap.sh
-~/whibe-waitlist-deploy/server-bootstrap.sh
-```
-
-## 5. Publish the site (from your laptop)
+## 4b. Or publish from your laptop (no git on server)
 
 ```bash
 cd e:/Projects/waitlist-web
-chmod +x deploy/publish.sh
-./deploy/publish.sh ubuntu@PUBLIC_IP
+./deploy/publish.sh ubuntu@YOUR_PUBLIC_IP
 ```
 
 ## 6. HTTPS
