@@ -6,7 +6,7 @@
  * 2. Radial @ 100%, blend Darken — #00ACC1 0% @ 60%, #00648F @ 100%
  * 3. Radial @ 100%, blend Soft light — #00C1C1 60% @ 0%, #00ACC1 0% @ 86%
  *
- * Serialized in `public/whibe-gradient-1.svg` (Figma vectors + blend modes).
+ * Rendered in-app via `WhibeGradient1Svg`; `public/whibe-gradient-1.svg` stays in sync.
  */
 export const WHIBE_MESH = {
   cyan: '#00C1C1',

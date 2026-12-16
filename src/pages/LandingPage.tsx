@@ -5,7 +5,6 @@ import { MissionSection } from '../components/MissionSection';
 import { RegistrationSuccess } from '../components/RegistrationSuccess';
 import { SocialProofSection } from '../components/SocialProofSection';
 import { WaitlistForm } from '../components/WaitlistForm';
-import { WhibeGradientReferenceBox } from '../components/decor/WhibeGradientReferenceBox';
 import { WhatsComingSection } from '../components/WhatsComingSection';
 import { useWaitlistConfig } from '../hooks/useWaitlistConfig';
 import { useWaitlistStats } from '../hooks/useWaitlistStats';
@@ -66,16 +65,6 @@ export function LandingPage() {
         countdownVisible={config.countdownVisible}
         launchTimezone={config.launchTimezone}
       />
-
-      <section
-        className="flex justify-center px-4 pb-4 pt-2"
-        aria-labelledby="whibe-gradient-reference-heading"
-      >
-        <h2 id="whibe-gradient-reference-heading" className="sr-only">
-          Brand gradient reference
-        </h2>
-        <WhibeGradientReferenceBox />
-      </section>
 
       <MissionSection content={content} />
 
