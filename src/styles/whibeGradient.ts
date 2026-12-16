@@ -1,7 +1,12 @@
 /**
- * Whibe brand background — Figma "Whibe Gradient 1" (Team Connect).
- * Layer order matches the SVG: base linear, deep radial (darken), cyan radial (soft-light).
- * Color stops align with Flutter handoff: #00C1C1 → #00B7C1 → #00ACC1 → #006F9E.
+ * Figma Frame 1385 — Whibe Gradient 1 (1000×1000).
+ *
+ * Fill stack (bottom → top):
+ * 1. Linear @ 100% — #00C1C1 13%, #00B7C1 25%, #00ACC1 49%, #006F9E 100%
+ * 2. Radial @ 100%, blend Darken — #00ACC1 0% @ 60%, #00648F @ 100%
+ * 3. Radial @ 100%, blend Soft light — #00C1C1 60% @ 0%, #00ACC1 0% @ 86%
+ *
+ * Serialized in `public/whibe-gradient-1.svg` (Figma vectors + blend modes).
  */
 export const WHIBE_MESH = {
   cyan: '#00C1C1',
@@ -11,13 +16,6 @@ export const WHIBE_MESH = {
   shade: '#00648F',
 } as const;
 
-/** CSS `background-image` stack for full-viewport mesh (use with `background-color: deep`). */
-export const WHIBE_BRAND_BACKGROUND_LAYERS = [
-  `radial-gradient(ellipse 100% 65% at 100% 36%, rgba(0, 193, 193, 0.6) 0%, rgba(0, 172, 193, 0) 86%)`,
-  `radial-gradient(ellipse 100% 100% at 100% 0%, rgba(0, 172, 193, 0) 60.4%, rgba(0, 100, 143, 0.9) 100%)`,
-  `linear-gradient(128deg, ${WHIBE_MESH.cyan} 12.5%, ${WHIBE_MESH.teal} 24.5%, ${WHIBE_MESH.brand} 48.6%, ${WHIBE_MESH.deep} 100%)`,
-].join(', ');
+export const WHIBE_GRADIENT_1_SVG = '/whibe-gradient-1.svg';
 
-/** Vertical capsule fill (hero / inbox decorative bars). */
-export const WHIBE_CAPSULE_BAR_GRADIENT =
-  'linear-gradient(to top, rgba(0, 193, 193, 0.55), rgba(0, 193, 193, 0.06))';
+export const WHIBE_CAPSULE_BAR_GRADIENT = `linear-gradient(to top, ${WHIBE_MESH.cyan}8c, ${WHIBE_MESH.cyan}0f)`;

@@ -17,16 +17,6 @@
   --color-whibe-surface: rgba(255, 255, 255, 0.1);
   --color-whibe-border: rgba(255, 255, 255, 0.28);
   --radius-whibe-card: 1.75rem;
-  --whibe-brand-gradient:
-    radial-gradient(ellipse 100% 65% at 100% 36%, rgba(0, 193, 193, 0.6) 0%, rgba(0, 172, 193, 0) 86%),
-    radial-gradient(ellipse 100% 100% at 100% 0%, rgba(0, 172, 193, 0) 60.4%, rgba(0, 100, 143, 0.9) 100%),
-    linear-gradient(
-      128deg,
-      var(--whibe-mesh-cyan) 12.5%,
-      var(--whibe-mesh-teal) 24.5%,
-      var(--whibe-mesh-brand) 48.6%,
-      var(--whibe-mesh-deep) 100%
-    );
 }
 
 @layer base {
@@ -37,8 +27,6 @@
   body {
     @apply m-0 min-h-screen font-sans antialiased text-white;
     background-color: var(--whibe-mesh-deep);
-    background-image: var(--whibe-brand-gradient);
-    background-attachment: fixed;
   }
 
   @media (prefers-reduced-motion: reduce) {
