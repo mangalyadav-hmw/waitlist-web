@@ -14,4 +14,9 @@ fi
 npm ci
 npm run build
 sudo rsync -a --delete dist/ "$WEB_ROOT/"
+if [[ -x deploy/apply-nginx-whibe.sh ]]; then
+  sudo bash deploy/apply-nginx-whibe.sh
+else
+  echo "Tip: run sudo bash deploy/apply-nginx-whibe.sh if https://whibe.in shows API JSON"
+fi
 echo "Updated $(git rev-parse --short HEAD) -> $WEB_ROOT"

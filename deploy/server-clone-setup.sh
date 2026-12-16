@@ -56,8 +56,8 @@ sudo chown -R "$USER:www-data" "$WEB_ROOT"
 
 echo "==> Nginx site (static SPA + /api → Connect :3000)"
 if [[ "${WAITLIST_DEPLOY:-ip}" == "whibe.in" ]]; then
-  sudo cp deploy/nginx-whibe.in.conf /etc/nginx/sites-available/whibe.in
-  sudo ln -sf /etc/nginx/sites-available/whibe.in /etc/nginx/sites-enabled/whibe.in
+  chmod +x deploy/apply-nginx-whibe.sh
+  sudo bash deploy/apply-nginx-whibe.sh
 else
   sudo cp deploy/nginx-waitlist-api-proxy.conf /etc/nginx/sites-available/waitlist
   sudo ln -sf /etc/nginx/sites-available/waitlist /etc/nginx/sites-enabled/waitlist

@@ -1,5 +1,23 @@
 # Nginx: waitlist + Connect on one server
 
+## Symptom: browser shows `{"success":false,"message":"Cannot GET /"}` on https://whibe.in
+
+Connect is answering `/` instead of the waitlist SPA. Usually the **HTTPS** nginx `server` block has `location / { proxy_pass http://127.0.0.1:3000; }` (Connect’s default), or certbot was run on the wrong site.
+
+**Fix** (on the EC2 instance, after `dist/` is in `/var/www/whibe-waitlist`):
+
+```bash
+cd ~/whibe/waitlist-web
+git pull origin main
+bash deploy/server-update.sh   # rebuild + applies nginx via apply-nginx-whibe.sh
+# or only nginx:
+sudo bash deploy/apply-nginx-whibe.sh
+curl -sI https://whibe.in/ | head -3    # expect text/html
+curl -s https://whibe.in/api/v1/public/waitlist/config | head -c 80   # expect JSON
+```
+
+If a warning names another file under `sites-enabled/` (e.g. Connect’s full-proxy config), disable that site for `whibe.in` or remove `whibe.in` from its `server_name`.
+
 ## Symptom
 
 - `nginx -t` fails: **duplicate default server** for `0.0.0.0:80`

@@ -40,7 +40,10 @@ On the server (after DNS propagates):
 
 ```bash
 sudo certbot --nginx -d whibe.in -d www.whibe.in --redirect
+sudo bash deploy/apply-nginx-whibe.sh
 ```
+
+If certbot was applied to a Connect-only vhost first, run `apply-nginx-whibe.sh` so HTTPS serves the SPA at `/` and only `/api/` hits Connect.
 
 ## 7. Verify
 
