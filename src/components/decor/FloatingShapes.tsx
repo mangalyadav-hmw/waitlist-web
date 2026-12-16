@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { WHIBE_CAPSULE_BAR_GRADIENT } from '../../styles/whibeGradient';
 
 const bars = [
   { x: '8%', h: '38%', delay: 0 },
@@ -14,8 +15,8 @@ export function FloatingShapes() {
       {bars.map((bar) => (
         <motion.div
           key={bar.x}
-          className="absolute bottom-0 w-[3.5rem] rounded-t-full bg-[var(--color-whibe-mint)]/25 sm:w-[4.5rem]"
-          style={{ left: bar.x, height: bar.h }}
+          className="absolute bottom-0 w-[3.5rem] rounded-t-full sm:w-[4.5rem]"
+          style={{ left: bar.x, height: bar.h, background: WHIBE_CAPSULE_BAR_GRADIENT }}
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: [0, -12, 0] }}
           transition={{
