@@ -17,12 +17,15 @@ Connect listening on port 3000 on the server is **not enough** unless the built 
 
 1. **Proxy `/api` to Connect** (on the server):
 
+   If **`whibe.in` is already in `sites-enabled`**, do **not** enable `waitlist-api-proxy` (duplicate `default_server`). Use **[NGINX.md](./NGINX.md)** — update `nginx-whibe.in.conf` and remove `sites-enabled/waitlist`.
+
+   IP-only:
+
    ```bash
    cd ~/whibe/waitlist-web   # or ~/waitlist-web
+   sudo rm -f /etc/nginx/sites-enabled/whibe.in
    sudo cp deploy/nginx-waitlist-api-proxy.conf /etc/nginx/sites-available/waitlist
    sudo ln -sf /etc/nginx/sites-available/waitlist /etc/nginx/sites-enabled/waitlist
-   sudo rm -f /etc/nginx/sites-enabled/default
-   # Edit root= if your static files live elsewhere
    sudo nginx -t && sudo systemctl reload nginx
    ```
 

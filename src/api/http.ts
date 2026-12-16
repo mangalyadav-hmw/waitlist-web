@@ -18,7 +18,11 @@ async function parseJsonResponse<T>(response: Response): Promise<{
   try {
     return JSON.parse(text) as { success?: boolean; message?: string; data?: T };
   } catch {
-    throw new ApiError('Invalid response from server', response.status);
+    const hint =
+      text.trimStart().startsWith('<!') || text.includes('<html')
+        ? ' Got HTML instead of JSON — nginx is not proxying /api to Connect :3000 (see deploy/NGINX.md).'
+        : '';
+    throw new ApiError(`Invalid response from server.${hint}`, response.status);
   }
 }
 
