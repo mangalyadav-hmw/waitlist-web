@@ -96,7 +96,7 @@ if [[ -f "$TARGET" ]]; then
 fi
 
 sudo cp "$TMP" "$TARGET"
-sudo ln -sf "$TARGET" /etc/nginx/sites-enabled/whibe.in"
+sudo ln -sf "$TARGET" /etc/nginx/sites-enabled/whibe.in
 sudo rm -f /etc/nginx/sites-enabled/default
 
 # Another site proxying / → Connect steals HTTPS if it also matches whibe.in
