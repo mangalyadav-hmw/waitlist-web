@@ -3,8 +3,6 @@ import type { WaitlistPublicContent } from '../types/waitlist';
 import heroArt from '../assets/hero.png';
 import { CountdownTimer } from './CountdownTimer';
 import { WhibeWordmark } from './ui/WhibeWordmark';
-import { FloatingShapes } from './decor/FloatingShapes';
-import { ProfileAvatars } from './decor/ProfileAvatars';
 
 interface Props {
   content: WaitlistPublicContent;
@@ -27,8 +25,6 @@ export function HeroSection({
 }: Props) {
   return (
     <section className="relative min-h-[100svh] overflow-hidden px-4 pb-14 pt-12 sm:pt-16">
-      <FloatingShapes />
-      <ProfileAvatars />
 
       <motion.img
         src={heroArt}
@@ -86,7 +82,7 @@ export function HeroSection({
         <motion.button
           type="button"
           onClick={onJoinClick}
-          className="mt-10 rounded-full bg-white px-10 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] shadow-lg shadow-black/20 transition hover:scale-[1.02] hover:bg-[var(--color-whibe-glow)]"
+          className="mt-10 rounded-full bg-white px-10 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] shadow-lg shadow-black/20 transition hover:scale-[1.02] hover:bg-[var(--color-whibe-teal)] hover:text-white"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}

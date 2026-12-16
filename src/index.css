@@ -14,19 +14,36 @@
   --color-whibe-teal: var(--whibe-mesh-brand);
   --color-whibe-mint: var(--whibe-mesh-cyan);
   --color-whibe-glow: #7ee8d8;
-  --color-whibe-surface: rgba(255, 255, 255, 0.1);
-  --color-whibe-border: rgba(255, 255, 255, 0.28);
+  --color-whibe-surface: rgba(255, 255, 255, 0.18);
+  --color-whibe-border: rgba(255, 255, 255, 0.29);
   --radius-whibe-card: 1.75rem;
+  /* Figma Whibe Gradient 1 — full asset (linear + 2 radials w/ darken & soft-light) */
+  --whibe-brand-gradient: url('/whibe-gradient-1.svg');
+  /* ~10% darker than mesh-deep; shows through gradient at 90% opacity */
+  --whibe-bg-base: color-mix(in srgb, var(--whibe-mesh-deep) 90%, #000);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--whibe-bg-base);
   }
 
   body {
-    @apply m-0 min-h-screen font-sans antialiased text-white;
-    background-color: var(--whibe-mesh-deep);
+    @apply relative m-0 min-h-screen font-sans antialiased text-white;
+    background-color: transparent;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--whibe-brand-gradient);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.9;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -55,8 +72,8 @@
 .glass-panel {
   background: linear-gradient(
     145deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(255, 255, 255, 0.06) 100%
+    rgba(255, 255, 255, 0.23) 0%,
+    rgba(255, 255, 255, 0.13) 100%
   );
   border: 1px solid var(--color-whibe-border);
   backdrop-filter: blur(24px);
@@ -64,11 +81,17 @@
   border-radius: var(--radius-whibe-card);
   box-shadow:
     0 24px 48px -12px rgba(6, 45, 52, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/** Nested tiles (countdown units, card headers, inputs on glass). */
+.glass-inset {
+  background: var(--color-whibe-surface);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 
 .glass-panel--countdown {
-  background: rgba(255, 255, 255, 0.08);
   border-radius: 1.25rem;
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pull latest main, rebuild, redeploy to /var/www/whibe-waitlist
 set -euo pipefail
-APP_DIR="${APP_DIR:-$HOME/waitlist-web}"
+APP_DIR="${APP_DIR:-$HOME/whibe/waitlist-web}"
 WEB_ROOT="/var/www/whibe-waitlist"
 
 cd "$APP_DIR"

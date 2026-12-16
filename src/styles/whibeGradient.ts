@@ -1,12 +1,12 @@
 /**
- * Figma Frame 1385 — Whibe Gradient 1 (1000×1000).
+ * Figma asset: Whibe Gradient 1 (Team Connect).
  *
- * Fill stack (bottom → top):
- * 1. Linear @ 100% — #00C1C1 13%, #00B7C1 25%, #00ACC1 49%, #006F9E 100%
- * 2. Radial @ 100%, blend Darken — #00ACC1 0% @ 60%, #00648F @ 100%
- * 3. Radial @ 100%, blend Soft light — #00C1C1 60% @ 0%, #00ACC1 0% @ 86%
+ * Layers (bottom → top), matching the right panel in Figma:
+ * 1. Linear — #00C1C1, #00B7C1, #00ACC1, #006F9E (user-space vector in SVG)
+ * 2. Radial — #00ACC1 → #00648F, blend: darken
+ * 3. Radial — #00C1C1 (60% opacity) → #00ACC1 (0% opacity), blend: soft-light
  *
- * Rendered in-app via `WhibeGradient1Svg`; `public/whibe-gradient-1.svg` stays in sync.
+ * Body background uses the exported SVG so transforms, stops, and blend modes stay 1:1.
  */
 export const WHIBE_MESH = {
   cyan: '#00C1C1',
@@ -16,6 +16,5 @@ export const WHIBE_MESH = {
   shade: '#00648F',
 } as const;
 
+/** Public Figma export — do not approximate with CSS gradients. */
 export const WHIBE_GRADIENT_1_SVG = '/whibe-gradient-1.svg';
-
-export const WHIBE_CAPSULE_BAR_GRADIENT = `linear-gradient(to top, ${WHIBE_MESH.cyan}8c, ${WHIBE_MESH.cyan}0f)`;

@@ -73,7 +73,7 @@ export function WaitlistForm({ disabled, privacyPolicyUrl, onSuccess }: Props) {
           <input
             id="fullName"
             autoComplete="name"
-            className="w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-white outline-none ring-[var(--color-whibe-mint)] placeholder:text-white/45 focus:ring-2"
+            className="glass-inset w-full rounded-2xl px-4 py-3 text-white outline-none ring-[var(--color-whibe-mint)] placeholder:text-white/45 focus:ring-2"
             placeholder="Your full name"
             disabled={disabled || isSubmitting}
             {...register('fullName')}
@@ -140,7 +140,7 @@ export function WaitlistForm({ disabled, privacyPolicyUrl, onSuccess }: Props) {
         <button
           type="submit"
           disabled={disabled || isSubmitting}
-          className="w-full rounded-full bg-white px-6 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] transition hover:bg-[var(--color-whibe-glow)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full rounded-full bg-white px-6 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] transition hover:bg-[var(--color-whibe-teal)] hover:text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? 'Joining…' : 'Join the Waitlist'}
         </button>

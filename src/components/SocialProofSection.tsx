@@ -54,7 +54,7 @@ export function SocialProofSection({ stats }: Props) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: '-40px' }}
       >
-        <div className="border-b border-white/15 bg-white/10 px-5 py-4 sm:px-6">
+        <div className="glass-inset border-b border-white/20 px-5 py-4 sm:px-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-white/55">On the waitlist</p>
           <p
             className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl"

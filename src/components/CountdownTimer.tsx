@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useServerCountdown } from '../hooks/useServerCountdown';
+import { formatLaunchLocationLabel } from '../utils/launchLocationLabel';
 
 interface Props {
   serverTimeUtc?: string;
@@ -20,8 +21,8 @@ function Unit({ label, value, compact }: { label: string; value: number; compact
   const display = formatUnitValue(label, value);
   return (
     <div
-      className={`flex flex-col items-center rounded-xl bg-white/10 px-3 py-3 ring-1 ring-white/20 sm:px-4 sm:py-3.5 ${
-        compact ? 'min-w-[4.25rem]' : 'glass-panel min-w-[4.75rem] py-4 sm:min-w-[5.75rem] sm:py-5'
+      className={`flex flex-col items-center rounded-xl px-3 py-3 ring-1 ring-white/35 sm:px-4 sm:py-3.5 ${
+        compact ? 'glass-inset min-w-[4.25rem]' : 'glass-panel min-w-[4.75rem] py-4 sm:min-w-[5.75rem] sm:py-5'
       }`}
     >
       <div className="relative h-10 overflow-hidden sm:h-11">
@@ -73,7 +74,7 @@ export function CountdownTimer({
           compact ? 'mb-4 text-[11px]' : 'mb-6 text-sm'
         }`}
       >
-        Launching soon{launchTimezone ? ` · ${launchTimezone}` : ''}
+        Launching soon · {formatLaunchLocationLabel(launchTimezone)}
       </p>
       <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
         <Unit label="Days" value={countdown.days} compact={compact} />

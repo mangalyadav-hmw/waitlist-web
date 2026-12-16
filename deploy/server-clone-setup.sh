@@ -12,7 +12,7 @@
 set -euo pipefail
 
 REPO_URL="${REPO_URL:-https://github.com/mangalyadav-hmw/waitlist-web.git}"
-APP_DIR="${APP_DIR:-$HOME/waitlist-web}"
+APP_DIR="${APP_DIR:-$HOME/whibe/waitlist-web}"
 WEB_ROOT="/var/www/whibe-waitlist"
 NODE_MAJOR="${NODE_MAJOR:-22}"
 
