@@ -17,7 +17,7 @@
 
 2. Configure Connect env (see `.env.example` → Whibe waitlist section):
 
-   - `WHIBE_WAITLIST_LAUNCH_AT` — ISO-8601 launch instant (default uses `Asia/Kolkata`-style offset)
+   - `WHIBE_WAITLIST_LAUNCH_AT` — ISO-8601 launch instant (default: **1 Feb 2027, 10:00** `+05:30`)
    - `CORS_ORIGINS` — include the Vite dev origin (e.g. `http://localhost:5173`)
 
 3. Run the website (Vite proxies `/api` → `localhost:3000`):
