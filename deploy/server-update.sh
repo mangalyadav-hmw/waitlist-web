@@ -8,6 +8,9 @@ cd "$APP_DIR"
 git fetch origin
 git checkout main
 git pull --ff-only origin main
+if [[ ! -f .env.production ]]; then
+  cp .env.production.example .env.production
+fi
 npm ci
 npm run build
 sudo rsync -a --delete dist/ "$WEB_ROOT/"

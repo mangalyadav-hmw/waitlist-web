@@ -2,7 +2,6 @@ import { motion } from 'framer-motion';
 import type { WaitlistPublicContent } from '../types/waitlist';
 import heroArt from '../assets/hero.png';
 import { CountdownTimer } from './CountdownTimer';
-import { formatCount } from '../utils/timeAgo';
 import { WhibeWordmark } from './ui/WhibeWordmark';
 import { FloatingShapes } from './decor/FloatingShapes';
 import { ProfileAvatars } from './decor/ProfileAvatars';
@@ -10,7 +9,6 @@ import { ProfileAvatars } from './decor/ProfileAvatars';
 interface Props {
   content: WaitlistPublicContent;
   onJoinClick: () => void;
-  waitlistCount?: number | null;
   serverTimeUtc?: string;
   launchAtUtc?: string;
   launched?: boolean;
@@ -21,7 +19,6 @@ interface Props {
 export function HeroSection({
   content,
   onJoinClick,
-  waitlistCount,
   serverTimeUtc,
   launchAtUtc,
   launched,
@@ -97,16 +94,6 @@ export function HeroSection({
           Join the Waitlist
         </motion.button>
 
-        {waitlistCount != null && waitlistCount > 0 && (
-          <motion.p
-            className="mt-4 text-sm text-white/75"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.55 }}
-          >
-            Join {formatCount(waitlistCount)} others waiting for early access
-          </motion.p>
-        )}
       </div>
     </section>
   );

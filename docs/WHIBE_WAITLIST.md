@@ -42,8 +42,8 @@ Countdown uses `serverTimeUtc` from the config endpoint so the timer is not tied
 
 ## Production
 
-- `waitlist-web/.env.production` sets `VITE_API_BASE_URL=https://api.huemanntech.com/api/v1` (adjust if your API host differs).
-- Connect deploy: `WHIBE_WAITLIST_LAUNCH_AT`, `WHIBE_WAITLIST_*` flags, and `CORS_ORIGINS` including `https://whibe.in`, `https://www.whibe.in` (and `whibe.com` if used). See `connect/k8s/config.env`.
+- Copy `.env.production.example` → `.env.production` before `npm run build`. Default **`VITE_API_BASE_URL=/api/v1`** — nginx on the waitlist host proxies `/api` to Connect on `127.0.0.1:3000` (see `deploy/nginx-waitlist-api-proxy.conf` or `deploy/nginx-whibe.in.conf`).
+- Connect on that host: `WHIBE_WAITLIST_LAUNCH_AT`, `WHIBE_WAITLIST_*` flags. CORS is only required if the browser calls Connect on a **different origin** than the waitlist site.
 - Build: `npm run build` — host `dist/` with SPA fallback to `index.html`.
 - **whibe.in on Ubuntu EC2:** step-by-step in [deploy/WHIBE_IN.md](../deploy/WHIBE_IN.md).
 - Launch SMS: export CSV from **Whibe Admin → Waitlist** (`mobile_number` column is E.164).

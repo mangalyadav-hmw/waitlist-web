@@ -41,12 +41,8 @@ fi
 cd "$APP_DIR"
 
 if [[ ! -f .env.production ]]; then
-  echo "==> Create .env.production"
-  cat > .env.production <<'EOF'
-VITE_API_BASE_URL=https://api.huemanntech.com/api/v1
-VITE_PRIVACY_POLICY_URL=https://whibe.in/privacy
-VITE_TERMS_URL=https://whibe.in/terms
-EOF
+  echo "==> Create .env.production (waitlist → Connect via nginx /api proxy)"
+  cp .env.production.example .env.production
 fi
 
 echo "==> npm install & build"
@@ -58,9 +54,14 @@ sudo mkdir -p "$WEB_ROOT"
 sudo rsync -a --delete dist/ "$WEB_ROOT/"
 sudo chown -R "$USER:www-data" "$WEB_ROOT"
 
-echo "==> Nginx site"
-sudo cp deploy/nginx-whibe.in.conf /etc/nginx/sites-available/whibe.in
-sudo ln -sf /etc/nginx/sites-available/whibe.in /etc/nginx/sites-enabled/whibe.in
+echo "==> Nginx site (static SPA + /api → Connect :3000)"
+if [[ "${WAITLIST_DEPLOY:-ip}" == "whibe.in" ]]; then
+  sudo cp deploy/nginx-whibe.in.conf /etc/nginx/sites-available/whibe.in
+  sudo ln -sf /etc/nginx/sites-available/whibe.in /etc/nginx/sites-enabled/whibe.in
+else
+  sudo cp deploy/nginx-waitlist-api-proxy.conf /etc/nginx/sites-available/waitlist
+  sudo ln -sf /etc/nginx/sites-available/waitlist /etc/nginx/sites-enabled/waitlist
+fi
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl enable nginx

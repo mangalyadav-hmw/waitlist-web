@@ -13,10 +13,11 @@ dist-ssr
 dist-whibe-waitlist.tgz
 *.local
 
-# Env (keep .env.example only)
+# Env (keep examples only)
 .env
 .env.*
 !.env.example
+!.env.production.example
 
 # Editor directories and files
 .vscode/*

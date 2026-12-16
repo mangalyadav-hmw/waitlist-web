@@ -1,6 +1,6 @@
 # Deploy waitlist to **whibe.in** (Ubuntu EC2)
 
-The waitlist is a **static Vite build** (`dist/`). The API stays on **Connect** at `https://api.huemanntech.com/api/v1` (configured in `.env.production`).
+The waitlist is a **static Vite build** (`dist/`). By default it calls **Connect on the same EC2 instance** at `/api/v1` (nginx proxies to `127.0.0.1:3000`; see `.env.production.example`).
 
 ## 1. DNS (Route 53 or your registrar)
 
@@ -17,15 +17,11 @@ In AWS: EC2 → instance → **Associate Elastic IP** if you do not have a stabl
 
 Allow inbound: **22** (SSH), **80** (HTTP), **443** (HTTPS).
 
-## 3. Connect API (CORS) — required for signups
+## 3. Connect API on the instance
 
-Add waitlist origins to production Connect `CORS_ORIGINS`, then redeploy API:
+Run Connect on **port 3000** on this server (`pnpm start:prod` or your process manager). Nginx forwards `/api/*` to Connect, so the browser uses same-origin `/api/v1` — **no CORS** needed for that layout.
 
-```text
-https://whibe.in,https://www.whibe.in
-```
-
-Updated in `connect/k8s/config.env` and `.env.deploy.example` in this monorepo. Without this, the browser blocks `POST /public/waitlist`.
+If you instead point `VITE_API_BASE_URL` at a different host, add your waitlist origins to Connect `CORS_ORIGINS` (e.g. `https://whibe.in,https://www.whibe.in`).
 
 ## 4. Server setup from GitHub (recommended)
 
@@ -50,7 +46,7 @@ sudo certbot --nginx -d whibe.in -d www.whibe.in --redirect
 
 ```bash
 curl -sI https://whibe.in/ | head -5
-curl -s https://api.huemanntech.com/api/v1/public/waitlist/config | head -c 200
+curl -s https://whibe.in/api/v1/public/waitlist/config | head -c 200
 ```
 
 Open https://whibe.in — countdown, features, and waitlist form should load; submit a test number.

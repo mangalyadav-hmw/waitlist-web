@@ -44,10 +44,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
       body: JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(
-      'Unable to reach the API. Start Connect (port 3000) and refresh this page.',
-      0,
-    );
+    throw new ApiError(networkErrorMessage(), 0);
   }
 
   const json = await parseJsonResponse<T>(response);
@@ -57,6 +54,17 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   }
 
   return json.data as T;
+}
+
+function networkErrorMessage(): string {
+  if (import.meta.env.DEV) {
+    return 'Unable to reach the API. Start Connect (port 3000) and refresh this page.';
+  }
+  return (
+    'Unable to reach the API. The site may be pointing at the wrong API host or Connect may be ' +
+    'blocking this origin (CORS). For same-server deploys, use VITE_API_BASE_URL=/api/v1, nginx proxy ' +
+    '/api → Connect :3000, rebuild, and hard-refresh. See deploy/DEPLOY_BY_IP.md.'
+  );
 }
 
 const REQUEST_TIMEOUT_MS = 15_000;
@@ -71,10 +79,7 @@ export async function apiGet<T>(path: string): Promise<T> {
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError(
-      'Unable to reach the API. Start Connect (port 3000) and refresh this page.',
-      0,
-    );
+    throw new ApiError(networkErrorMessage(), 0);
   } finally {
     window.clearTimeout(timeout);
   }

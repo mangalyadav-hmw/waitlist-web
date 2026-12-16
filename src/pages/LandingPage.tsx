@@ -59,7 +59,6 @@ export function LandingPage() {
       <HeroSection
         content={content}
         onJoinClick={scrollToForm}
-        waitlistCount={stats?.totalRegistrations ?? null}
         serverTimeUtc={config.serverTimeUtc}
         launchAtUtc={config.launchAtUtc}
         launched={config.launched}

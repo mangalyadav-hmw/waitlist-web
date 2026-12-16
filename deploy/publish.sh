@@ -8,6 +8,10 @@ TARGET="${1:?Usage: ./deploy/publish.sh user@host}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 cd "$ROOT"
+if [[ ! -f .env.production ]]; then
+  echo "Using .env.production.example (VITE_API_BASE_URL=/api/v1 → Connect via nginx)"
+  cp .env.production.example .env.production
+fi
 echo "Building waitlist-web…"
 npm run build
 

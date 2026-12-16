@@ -39,6 +39,7 @@ export interface WaitlistRecentJoiner {
 
 export interface WaitlistPublicStats {
   totalRegistrations: number;
+  joinedLast24Hours: number;
   recentJoiners: WaitlistRecentJoiner[];
 }
 
