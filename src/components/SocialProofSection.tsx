@@ -63,15 +63,10 @@ export function SocialProofSection({ stats }: Props) {
             {headline.text}
           </p>
           <p className="mt-2 text-sm font-medium text-[var(--color-whibe-glow)]">
-            {formatJoinedLast24Hours(stats.joinedLast24Hours ?? 0)}
+            {total < 50
+              ? 'Be among the first to join today'
+              : formatJoinedLast24Hours(stats.joinedLast24Hours ?? 0)}
           </p>
-
-          {!showNames && total < 50 && (
-            <p className="mt-3 text-xs leading-relaxed text-white/65">
-              We&apos;ll show recent joiners here after we reach 50 signups — until then, only the live
-              count is public.
-            </p>
-          )}
 
           {showNames && facepile.length > 0 && (
             <div className="mt-4 flex items-center gap-3">
