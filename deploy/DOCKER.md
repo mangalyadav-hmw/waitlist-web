@@ -18,6 +18,19 @@ echo "$GITHUB_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USER --password-stdin
 docker compose up -d
 ```
 
+### Waitlist **502** on `/api` but Connect works on `:3000`
+
+Connect is published as **`127.0.0.1:3000`** (host loopback only). The waitlist container must proxy to **`connect-api:3000`** on network `connect-waitlist-ec2_default`, not `host.docker.internal`.
+
+```bash
+# Start Connect stack first, then recreate waitlist (after git pull):
+docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/connect.env up -d
+docker compose up -d --force-recreate
+curl -sS http://127.0.0.1/api/v1/public/waitlist/config | head -c 120
+```
+
+**whibe.in on HTTPS** may use **host nginx** (`/etc/nginx`) on port 443 → `127.0.0.1:3000` (works). **HTTP** on port 80 hits the **waitlist Docker** container — fix above required.
+
 ### Connect not ready (`curl: (56)` or waitlist **502**)
 
 ```bash
@@ -63,8 +76,8 @@ VITE_TERMS_URL=https://whibe.com/terms
 # Published port (if 80 is taken by system nginx, use e.g. 8080:80)
 WAITLIST_HTTP_PORT=80
 
-# Where nginx inside the container proxies /api/ (host Connect default)
-CONNECT_UPSTREAM=host.docker.internal:3000
+# Where waitlist nginx proxies /api/ (default: Connect service on shared Docker network)
+CONNECT_UPSTREAM=connect-api:3000
 ```
 
 After changing any `VITE_*` variable:

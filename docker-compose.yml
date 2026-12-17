@@ -10,8 +10,15 @@ services:
     ports:
       - "${WAITLIST_HTTP_PORT:-80}:80"
     environment:
-      # Connect on the Docker host (same EC2 box as nginx-on-host deploy).
-      CONNECT_UPSTREAM: ${CONNECT_UPSTREAM:-host.docker.internal:3000}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      # Connect API container on shared network (see deploy/docker-compose.connect-waitlist.yml).
+      # host.docker.internal fails when Connect publishes 127.0.0.1:3000 only.
+      CONNECT_UPSTREAM: ${CONNECT_UPSTREAM:-connect-api:3000}
+    networks:
+      - default
+      - connect_api
     restart: unless-stopped
+
+networks:
+  connect_api:
+    external: true
+    name: connect-waitlist-ec2_default
