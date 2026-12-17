@@ -19,6 +19,9 @@ dist-whibe-waitlist.tgz
 !.env.example
 !.env.production.example
 
+# Connect stack env on EC2 (generated from connect.env.example)
+deploy/connect.env
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

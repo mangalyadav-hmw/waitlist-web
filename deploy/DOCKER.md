@@ -7,6 +7,28 @@ The container serves the built SPA on port **80** and proxies **`/api/`** to Con
 - Docker Engine and Docker Compose v2 on the server
 - **Connect** running and reachable (recommended: listening on `127.0.0.1:3000` on the same machine)
 
+### Run Connect on this EC2 (waitlist API)
+
+The waitlist container proxies `/api` to **Connect on port 3000** on the host. If Connect is not deployed yet:
+
+```bash
+cd ~/waitlist-web
+git pull
+chmod +x deploy/setup-connect-waitlist-ec2.sh
+
+# GHCR (private image): PAT with read:packages
+export GITHUB_TOKEN=ghp_xxxx
+echo "$GITHUB_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USER --password-stdin
+
+./deploy/setup-connect-waitlist-ec2.sh
+docker compose up -d    # waitlist-web (reload if it was up before Connect)
+curl -sS http://127.0.0.1/api/v1/public/waitlist/config | head -c 120
+```
+
+This starts **Postgres + Redis + Connect API** (`deploy/docker-compose.connect-waitlist.yml`). Default image: `ghcr.io/huemann24/connect:dev` (override in `deploy/connect.env`).
+
+**Disk:** a small root volume (~8 GB) fills quickly with Docker images. Prefer **20+ GB** EBS or use RDS + `docs/SERVER_SETUP.md` in the [Connect](https://github.com/Huemann24/Connect) repo for production.
+
 ## Quick start (Ubuntu / EC2)
 
 From the repo root (e.g. `~/waitlist-web`):
