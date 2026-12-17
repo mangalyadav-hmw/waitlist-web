@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import type { WaitlistPublicContent } from '../types/waitlist';
-import heroArt from '../assets/hero.png';
 import { CountdownTimer } from './CountdownTimer';
 import { WhibeWordmark } from './ui/WhibeWordmark';
 
@@ -15,7 +14,6 @@ interface Props {
 }
 
 export function HeroSection({
-  content,
   onJoinClick,
   serverTimeUtc,
   launchAtUtc,
@@ -24,19 +22,14 @@ export function HeroSection({
   launchTimezone,
 }: Props) {
   return (
-    <section className="relative min-h-[100svh] overflow-hidden px-4 pb-14 pt-12 sm:pt-16">
-
-      <motion.img
-        src={heroArt}
-        alt=""
+    <section className="relative flex min-h-[92svh] items-center overflow-hidden px-4 py-14 sm:py-20">
+      {/* Soft light behind the wordmark so the centre doesn't feel empty */}
+      <div
         aria-hidden
-        className="pointer-events-none absolute -right-8 top-[18%] w-40 opacity-40 mix-blend-screen sm:right-[8%] sm:w-52 md:w-64"
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 0.4, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.8 }}
+        className="pointer-events-none absolute left-1/2 top-[38%] h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/10 blur-3xl sm:h-[44rem] sm:w-[44rem]"
       />
 
-      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -46,16 +39,17 @@ export function HeroSection({
         </motion.div>
 
         <motion.p
-          className="mt-10 max-w-xl text-base leading-relaxed text-white/90 sm:text-lg"
+          className="mt-6 max-w-xl text-base leading-relaxed text-white sm:text-lg"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15 }}
         >
-          {content.heroSubtitle}
+          {/* Final subline, set on the page (overrides heroSubtitle from the API) */}
+          Join the Whibe waitlist and be among the first to live your social life, your way.
         </motion.p>
 
         <motion.div
-          className="glass-panel glass-panel--countdown mt-10 w-full max-w-lg px-4 py-6 sm:px-6"
+          className="glass-panel glass-panel--countdown mt-8 w-full max-w-lg px-4 py-6 sm:px-6"
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.28 }}
@@ -71,18 +65,19 @@ export function HeroSection({
         </motion.div>
 
         <motion.h2
-          className="mt-10 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl"
+          className="mt-8 text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.35 }}
         >
-          {content.heroHeadline}
+          {/* Final headline, set on the page (overrides heroHeadline from the API) */}
+          Good things take a countdown.
         </motion.h2>
 
         <motion.button
           type="button"
           onClick={onJoinClick}
-          className="mt-10 rounded-full bg-white px-10 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] shadow-lg shadow-black/20 transition hover:scale-[1.02] hover:bg-[var(--color-whibe-teal)] hover:text-white"
+          className="mt-8 rounded-full bg-white px-10 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] shadow-lg shadow-black/20 transition hover:scale-[1.02] hover:bg-[var(--color-whibe-teal)] hover:text-white"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 }}
@@ -90,7 +85,8 @@ export function HeroSection({
           Join the Waitlist
         </motion.button>
 
+
       </div>
     </section>
   );
-}
+}
