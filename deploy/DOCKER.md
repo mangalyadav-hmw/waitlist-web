@@ -29,7 +29,8 @@ free -h && df -h
 
 Typical causes on a **small EC2** (~2 GB RAM, ~8 GB disk):
 
-- **OOM** — NestJS + Postgres + Redis exceeds memory. Add **2 GB swap** or use a larger instance.
+- **OOM** — NestJS + Postgres + Redis + Mongo exceeds memory on **~1 GB** instances. Add **2 GB swap** or use a larger instance.
+- **`ConversationModel` / Mongoose boot error** — the bundled Connect image needs **MongoDB** (compose stack includes it). `git pull` and `docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/connect.env up -d`.
 - **Invalid `deploy/connect.env`** — `APP_URL` / `CORS_ORIGINS` still contain `YOUR_PUBLIC_IP`. Set your public IP (`curl -s https://api.ipify.org`) and recreate the API container.
 - **Prisma migrate** errors — shown at the top of `connect-api` logs; fix DB URL/password, then `docker compose ... up -d --force-recreate connect-api`.
 

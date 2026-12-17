@@ -35,18 +35,40 @@ services:
       retries: 15
     restart: unless-stopped
 
+  # Connect :dev still loads chat Mongoose models (e.g. via Discovery) — Mongo is required.
+  mongo:
+    image: mongo:7
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+    volumes:
+      - connect_waitlist_mongo:/data/db
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'mongosh',
+          '--quiet',
+          '--eval',
+          "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 20s
+    restart: unless-stopped
+
   connect-api:
     image: ${DEPLOY_IMAGE:?Set DEPLOY_IMAGE in deploy/connect.env (see connect.env.example)}
     env_file:
       - connect.env
     environment:
       NODE_ENV: development
-      NODE_OPTIONS: --max-old-space-size=768
+      NODE_OPTIONS: --max-old-space-size=512
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_SENTINEL_ENABLED: 'false'
       REDIS_CLUSTER_ENABLED: 'false'
-      MONGO_ENABLED: 'false'
+      MONGO_ENABLED: 'true'
+      MONGO_URI: mongodb://mongo:27017/connect?replicaSet=rs0
       DATABASE_URL: postgresql://connect:${POSTGRES_PASSWORD:-connect}@postgres:5432/connect?schema=public
       DATABASE_DIRECT_URL: postgresql://connect:${POSTGRES_PASSWORD:-connect}@postgres:5432/connect?schema=public
     tmpfs:
@@ -57,6 +79,8 @@ services:
       postgres:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      mongo:
         condition: service_healthy
     restart: unless-stopped
     healthcheck:
@@ -75,3 +99,4 @@ services:
 volumes:
   connect_waitlist_pg:
   connect_waitlist_redis:
+  connect_waitlist_mongo:
