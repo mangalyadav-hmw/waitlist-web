@@ -36,8 +36,10 @@ shared_locations() {
 NGINX
 }
 
-if [[ ! -d "$WEB_ROOT" ]] || [[ ! -f "$WEB_ROOT/index.html" ]]; then
-  echo "Missing $WEB_ROOT/index.html — run deploy/server-update.sh first." >&2
+if [[ ! -f "$WEB_ROOT/index.html" ]]; then
+  echo "Missing $WEB_ROOT/index.html" >&2
+  echo "  sudo mkdir -p $WEB_ROOT" >&2
+  echo "  npm run build && sudo rsync -a --delete dist/ $WEB_ROOT/" >&2
   exit 1
 fi
 
