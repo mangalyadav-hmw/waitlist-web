@@ -32,3 +32,6 @@ deploy/connect.env
 *.njsproj
 *.sln
 *.sw?
+
+# Local Vite config (machine-specific API proxy)
+vite.config.ts
