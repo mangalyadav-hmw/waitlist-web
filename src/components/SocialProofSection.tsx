@@ -55,7 +55,7 @@ export function SocialProofSection({ stats }: Props) {
         viewport={{ once: true, margin: '-40px' }}
       >
         <div className="glass-inset border-b border-white/20 px-5 py-4 sm:px-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/55">On the waitlist</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/80">On the waitlist</p>
           <p
             className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl"
             aria-label={`${formatPeopleCount(headline.exact)} on the waitlist`}
@@ -88,7 +88,7 @@ export function SocialProofSection({ stats }: Props) {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-white/65">
+              <p className="text-xs text-white/80">
                 {total > shown
                   ? `Showing ${shown} of ${formatPeopleCount(total)} — most recent first`
                   : `Everyone on the waitlist — most recent first`}
@@ -108,7 +108,7 @@ export function SocialProofSection({ stats }: Props) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium text-white">{row.displayName} joined</p>
                 </div>
-                <time className="shrink-0 text-xs text-white/55" dateTime={row.joinedAtUtc}>
+                <time className="shrink-0 text-xs text-white/75" dateTime={row.joinedAtUtc}>
                   {formatJoinedAgo(row.joinedAtUtc)}
                 </time>
               </li>
@@ -116,11 +116,11 @@ export function SocialProofSection({ stats }: Props) {
           </ul>
         )}
 
-        <p className="border-t border-white/10 px-5 py-3 text-[11px] leading-relaxed text-white/50 sm:px-6">
+        <p className="border-t border-white/10 px-5 py-3 text-[11px] leading-relaxed text-white/70 sm:px-6">
           Display names are abbreviated for privacy. Activity reflects real waitlist signups from our
           servers, not placeholders.
         </p>
       </motion.div>
     </section>
   );
-}
+}

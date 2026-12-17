@@ -1,6 +1,8 @@
+import { AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
 import { Footer } from '../components/Footer';
 import { HeroSection } from '../components/HeroSection';
+import { JoinCelebration } from '../components/JoinCelebration';
 import { MissionSection } from '../components/MissionSection';
 import { RegistrationSuccess } from '../components/RegistrationSuccess';
 import { SocialProofSection } from '../components/SocialProofSection';
@@ -14,6 +16,8 @@ export function LandingPage() {
   const formRef = useRef<HTMLElement>(null);
   const { config, error, loading, retry } = useWaitlistConfig();
   const { stats, refresh: refreshStats } = useWaitlistStats();
+  // Test-only: replays the join celebration from the button at the bottom of the page.
+  const [replaying, setReplaying] = useState(false);
   const [success, setSuccess] = useState<{ status: WaitlistJoinStatus; fullName: string } | null>(
     null,
   );
@@ -91,6 +95,20 @@ export function LandingPage() {
       </section>
 
       <Footer content={content} />
+
+      <div className="flex justify-center pb-10">
+        <button
+          type="button"
+          onClick={() => setReplaying(true)}
+          className="rounded-full border border-white/60 px-6 py-2 text-sm font-medium text-white transition hover:bg-white/15"
+        >
+          Replay animation
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {replaying && <JoinCelebration firstName="friend" onDone={() => setReplaying(false)} />}
+      </AnimatePresence>
     </div>
   );
 }
