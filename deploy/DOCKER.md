@@ -9,25 +9,29 @@ The container serves the built SPA on port **80** and proxies **`/api/`** to Con
 
 ### Run Connect on this EC2 (waitlist API)
 
-The waitlist container proxies `/api` to **Connect on port 3000** on the host. If Connect is not deployed yet:
-
 ```bash
 cd ~/waitlist-web
 git pull
 chmod +x deploy/setup-connect-waitlist-ec2.sh
-
-# GHCR (private image): PAT with read:packages
-export GITHUB_TOKEN=ghp_xxxx
 echo "$GITHUB_TOKEN" | docker login ghcr.io -u YOUR_GITHUB_USER --password-stdin
-
 ./deploy/setup-connect-waitlist-ec2.sh
-docker compose up -d    # waitlist-web (reload if it was up before Connect)
-curl -sS http://127.0.0.1/api/v1/public/waitlist/config | head -c 120
+docker compose up -d
 ```
 
-This starts **Postgres + Redis + Connect API** (`deploy/docker-compose.connect-waitlist.yml`). Default image: `ghcr.io/huemann24/connect:dev` (override in `deploy/connect.env`).
+### Connect not ready (`curl: (56)` or waitlist **502**)
 
-**Disk:** a small root volume (~8 GB) fills quickly with Docker images. Prefer **20+ GB** EBS or use RDS + `docs/SERVER_SETUP.md` in the [Connect](https://github.com/Huemann24/Connect) repo for production.
+```bash
+cd ~/waitlist-web
+docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/connect.env ps
+docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/connect.env logs connect-api --tail 100
+free -h && df -h
+```
+
+Typical causes on a **small EC2** (~2 GB RAM, ~8 GB disk):
+
+- **OOM** — NestJS + Postgres + Redis exceeds memory. Add **2 GB swap** or use a larger instance.
+- **Invalid `deploy/connect.env`** — `APP_URL` / `CORS_ORIGINS` still contain `YOUR_PUBLIC_IP`. Set your public IP (`curl -s https://api.ipify.org`) and recreate the API container.
+- **Prisma migrate** errors — shown at the top of `connect-api` logs; fix DB URL/password, then `docker compose ... up -d --force-recreate connect-api`.
 
 ## Quick start (Ubuntu / EC2)
 

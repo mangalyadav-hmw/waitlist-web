@@ -25,6 +25,17 @@ if ! docker compose version >/dev/null 2>&1; then
 fi
 
 public_ip() {
+  local token ip
+  token="$(curl -fsS --max-time 2 -X PUT "http://169.254.169.254/latest/api/token" \
+    -H "X-aws-ec2-metadata-token-ttl-seconds: 60" 2>/dev/null || true)"
+  if [[ -n "$token" ]]; then
+    ip="$(curl -fsS --max-time 2 -H "X-aws-ec2-metadata-token: $token" \
+      http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null || true)"
+    if [[ -n "$ip" ]]; then
+      echo "$ip"
+      return
+    fi
+  fi
   curl -fsS --max-time 2 http://169.254.169.254/latest/meta-data/public-ipv4 2>/dev/null \
     || curl -fsS --max-time 3 https://api.ipify.org 2>/dev/null \
     || true
@@ -32,6 +43,12 @@ public_ip() {
 
 gen_secret() {
   openssl rand -hex 24
+}
+
+env_var() {
+  # Read KEY=value from deploy/connect.env (do not `source` — values may contain spaces).
+  local key="$1"
+  grep -E "^${key}=" "$ENV_FILE" | head -1 | cut -d= -f2- | sed 's/^["'\''']//;s/["'\''']$//'
 }
 
 if [[ ! -f "$ENV_FILE" ]]; then
@@ -52,10 +69,11 @@ else
   echo "==> Using existing deploy/connect.env"
 fi
 
-# shellcheck disable=SC1090
-set -a
-source "$ENV_FILE"
-set +a
+DEPLOY_IMAGE="$(env_var DEPLOY_IMAGE)"
+if [[ -z "$DEPLOY_IMAGE" ]]; then
+  echo "ERROR: DEPLOY_IMAGE missing in $ENV_FILE" >&2
+  exit 1
+fi
 
 if ! docker image inspect "${DEPLOY_IMAGE}" >/dev/null 2>&1; then
   echo "==> Pulling ${DEPLOY_IMAGE}"
@@ -76,13 +94,29 @@ fi
 echo "==> Starting Connect (postgres + redis + api)"
 docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" up -d
 
-echo "==> Waiting for API (up to ~3 min)…"
-for _ in $(seq 1 36); do
+echo "==> Waiting for API (up to ~5 min on small instances)…"
+api_ok=0
+for _ in $(seq 1 60); do
   if curl -fsS http://127.0.0.1:3000/health/live >/dev/null 2>&1; then
+    api_ok=1
     break
   fi
   sleep 5
 done
+
+if [[ "$api_ok" -ne 1 ]]; then
+  echo ""
+  echo "ERROR: Connect did not become ready on :3000." >&2
+  echo "Check logs (OOM / Prisma / env validation):" >&2
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" ps >&2
+  docker compose -f "$COMPOSE_FILE" --env-file "$ENV_FILE" logs connect-api --tail 80 >&2
+  echo "" >&2
+  echo "Common fixes:" >&2
+  echo "  - Replace YOUR_PUBLIC_IP in deploy/connect.env (metadata / curl https://api.ipify.org)" >&2
+  echo "  - Ensure JWT_* and CSRF_* are not change_me_* (re-run setup after rm deploy/connect.env)" >&2
+  echo "  - Low RAM: add swap or resize instance; see deploy/DOCKER.md" >&2
+  exit 1
+fi
 
 echo "==> Waitlist config via Connect"
 curl -sS http://127.0.0.1:3000/api/v1/public/waitlist/config | head -c 200 || true

@@ -41,6 +41,7 @@ services:
       - connect.env
     environment:
       NODE_ENV: development
+      NODE_OPTIONS: --max-old-space-size=768
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_SENTINEL_ENABLED: 'false'
@@ -48,6 +49,8 @@ services:
       MONGO_ENABLED: 'false'
       DATABASE_URL: postgresql://connect:${POSTGRES_PASSWORD:-connect}@postgres:5432/connect?schema=public
       DATABASE_DIRECT_URL: postgresql://connect:${POSTGRES_PASSWORD:-connect}@postgres:5432/connect?schema=public
+    tmpfs:
+      - /app/logs:mode=1777
     ports:
       - '127.0.0.1:3000:3000'
     depends_on:
