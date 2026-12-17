@@ -1,4 +1,3 @@
-import plansFeed from '../assets/features/screens/plans-feed.png';
 import discoverPeople from '../assets/features/screens/discover-people.svg';
 import planDetail1 from '../assets/features/screens/plan-detail-1.png';
 import planDetail2 from '../assets/features/screens/plan-detail-2.png';
