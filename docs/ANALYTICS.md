@@ -48,7 +48,7 @@ No name, phone number, email, server message or form content is ever sent.
 
 | Item | Value |
 |---|---|
-| GTM container | `GTM-TX74GZM3` (account *Whibe*, container *whibe.in*) — version 2 “Initial analytics setup” **published** |
+| GTM container | `GTM-TX74GZM3` (account *Whibe*, container *whibe.in*) — version 3 “Fix duplicate page_view” **live** (the Google tag sends the page_view; `GA4 - page_view` tag paused) |
 | GA4 | account *Whibe*, property *Whibe Website* (India time, INR), web stream `https://whibe.in`, Measurement ID `G-BFRFM5800Z` |
 | GA4 enhanced measurement | history-based page views **off**, form interactions **off**; scrolls, outbound clicks, site search, video, file downloads on |
 | Clarity | project *Whibe Website*, ID `zuyuv3d8it`, masking **Balanced**; loaded as a Custom HTML tag in GTM that requires `analytics_storage` consent |
@@ -86,11 +86,11 @@ Plus a Constant `const - GA4 ID` = your `G-…`.
 - Do **not** add a History Change trigger.
 
 **Tags**
-1. `GA4 - Google tag` — Google Tag, ID `{{const - GA4 ID}}`, configuration parameter
-   `send_page_view` = `false`. Trigger: **Initialization – All Pages**.
-2. `GA4 - page_view` — GA4 Event, Measurement ID `{{const - GA4 ID}}`, event name `page_view`,
-   parameters `page_location`, `page_path`, `page_title`, `page_referrer` → the matching DLVs.
-   Trigger: `CE - virtual page view`.
+1. `GA4 - Google tag` — Google Tag, ID `{{const - GA4 ID}}`, no extra parameters. Trigger:
+   **Initialization – All Pages**. **It sends the one page_view per load** (verified 18 Dec 2026:
+   with `send_page_view=false` it still sent one, causing duplicates).
+2. `GA4 - page_view` — GA4 Event from `whibe_virtual_page_view`. **Paused.** Only re-enable (and
+   then make the Google tag stop auto page views) if the site gets client-side routes.
 3. `GA4 - whibe events` — GA4 Event, event name `{{Event}}`, parameters `button_name`,
    `button_location`, `destination_type`, `form_type`, `registration_status`, `error_type`,
    `status_code`, `page_path` → DLVs. Trigger: `CE - whibe events`.
@@ -131,6 +131,10 @@ in reports.
 The app never strips query parameters, so UTMs reach GA4 in `page_location` on the first page view.
 
 ## 6. Verification checklist (guide §10) — record evidence for each
+
+Verified live on 18 Dec 2026: one `page_view` per load with UTMs in `dl` (facebook/whatsapp/instagram
+test links), `registration_cta_click` with button params, `_ga`/`_ga_BFRFM5800Z` and Clarity
+`_clck`/`_clsk` cookies, hits to `google-analytics.com/g/collect` and `q.clarity.ms/collect`.
 
 - [ ] **GTM Preview** on https://whibe.in: one container, `whibe_virtual_page_view` → `GA4 - page_view` fires once.
 - [ ] **GA4 DebugView**: exactly one `page_view` on load, correct path/title, no duplicates.
