@@ -1,4 +1,4 @@
-import discoverPeople from '../assets/features/screens/discover-people.svg';
+import discoverPeople from '../assets/features/screens/discover-people.webp';
 import planDetail1 from '../assets/features/screens/plan-detail-1.png';
 import planDetail2 from '../assets/features/screens/plan-detail-2.png';
 import dmPlans1 from '../assets/features/screens/dm-plans-1.png';
@@ -40,7 +40,7 @@ export const WHIBE_FEATURES: WhibeFeature[] = [
       '500+ interests, from squash to your profession',
     ],
     screens: [
-      { src: discoverPeople, alt: 'Whibe Discover screen with common interests and people suggestions', width: 402, height: 874 },
+      { src: discoverPeople, alt: 'Whibe Discover screen with common interests and people suggestions', width: 1206, height: 2622 },
     ],
   },
   {

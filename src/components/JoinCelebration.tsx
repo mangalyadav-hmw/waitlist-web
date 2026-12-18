@@ -11,9 +11,10 @@ import { createPortal } from 'react-dom';
 const COLORS = ['#ffffff', '#e9fbff', '#b9f3ff', '#7ee8d8', '#00c1c1', '#00acc1'];
 // Timeline (seconds). The door draws in, then swings open in one continuous, accelerating motion;
 // we pass through it, and only once it's gone does the burst + "Come in." land.
-const DRAW_AT = 0.2; // frame traced in light
-const FILL_AT = 0.95; // door rises into the frame
-const OPEN_AT = 1.7; // door starts to open (slow, gaining speed)
+const INTRO = 0.5; // backdrop fades in over the page
+const DRAW_AT = 0.2 + INTRO * 0.6; // frame traced in light (starts as the backdrop settles)
+const FILL_AT = 0.95 + INTRO * 0.6; // door rises into the frame
+const OPEN_AT = 1.7 + INTRO * 0.6; // door starts to open (slow, gaining speed)
 const OPEN_DUR = 1.6 / 1.2; // 20% faster
 const EXIT_AT = OPEN_AT + OPEN_DUR - 0.21; // as the door hits full speed, we glide through it
 const EXIT_END = EXIT_AT + 0.75 / 1.2; // door fully gone
@@ -116,10 +117,12 @@ function runConfetti(canvas: HTMLCanvasElement): () => void {
 
 interface Props {
   firstName: string;
+  /** Number was already on the list: same moment, slightly different line */
+  alreadyJoined?: boolean;
   onDone: () => void;
 }
 
-export function JoinCelebration({ firstName, onDone }: Props) {
+export function JoinCelebration({ firstName, alreadyJoined = false, onDone }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const onDoneRef = useRef(onDone);
   onDoneRef.current = onDone;
@@ -134,9 +137,6 @@ export function JoinCelebration({ firstName, onDone }: Props) {
   finishRef.current = finish;
 
   useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
     let stopConfetti: () => void = () => {};
     const confettiTimer = window.setTimeout(() => {
       if (canvasRef.current) stopConfetti = runConfetti(canvasRef.current);
@@ -147,7 +147,6 @@ export function JoinCelebration({ firstName, onDone }: Props) {
       window.clearTimeout(confettiTimer);
       window.clearTimeout(doneTimer);
       stopConfetti();
-      document.body.style.overflow = previousOverflow;
     };
   }, []);
 
@@ -162,10 +161,10 @@ export function JoinCelebration({ firstName, onDone }: Props) {
         backdropFilter: 'blur(14px)',
         WebkitBackdropFilter: 'blur(14px)',
       }}
+      // Simple, smooth fade over the page. Nothing underneath moves while it plays.
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
+      animate={{ opacity: 1, transition: { duration: INTRO, ease: [0.4, 0, 0.2, 1] } }}
       exit={{ opacity: 0, transition: { duration: 0.45 } }}
-      transition={{ duration: 0.3 }}
       role="status"
       aria-live="polite"
       aria-label={`You're on the Whibe waitlist, ${firstName}.`}
@@ -330,7 +329,9 @@ export function JoinCelebration({ firstName, onDone }: Props) {
           animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
           transition={{ delay: TEXT_AT + 0.45, duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
         >
-          You&apos;re on the Whibe waitlist, {firstName}.
+          {alreadyJoined
+            ? `You're already on the Whibe waitlist, ${firstName}.`
+            : `You're on the Whibe waitlist, ${firstName}.`}
         </motion.p>
       </div>
     </motion.div>,
