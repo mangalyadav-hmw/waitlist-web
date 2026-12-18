@@ -54,6 +54,25 @@
     opacity: 0.9;
   }
 
+  /* iPhone / iPad (Safari and every iOS browser): iOS paints its status bar and bottom toolbar with a flat
+     colour whenever a fixed element sits behind them, which left two plain strips. On iOS the gradient
+     scrolls with the page instead, so the real gradient shows through under the glass bars. Desktop unchanged. */
+  @supports (-webkit-touch-callout: none) {
+    body::before {
+      display: none;
+    }
+
+    body {
+      background-color: var(--whibe-bg-base);
+      background-image:
+        linear-gradient(rgba(0, 58, 80, 0.1), rgba(0, 58, 80, 0.1)),
+        var(--whibe-brand-gradient);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
