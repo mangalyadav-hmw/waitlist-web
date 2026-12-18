@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { trackEvent } from '../analytics/analytics';
 import type { WaitlistPublicContent } from '../types/waitlist';
 import { CountdownTimer } from './CountdownTimer';
 import { WhibeWordmark } from './ui/WhibeWordmark';
@@ -76,7 +77,14 @@ export function HeroSection({
 
         <motion.button
           type="button"
-          onClick={onJoinClick}
+          onClick={() => {
+            trackEvent('registration_cta_click', {
+              button_name: 'join_the_waitlist',
+              button_location: 'hero',
+              destination_type: 'form',
+            });
+            onJoinClick();
+          }}
           className="mt-8 rounded-full bg-white px-10 py-3.5 text-base font-semibold text-[var(--color-whibe-ocean)] shadow-lg shadow-black/20 transition hover:scale-[1.02] hover:bg-[var(--color-whibe-teal)] hover:text-white"
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
