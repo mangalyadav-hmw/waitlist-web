@@ -32,8 +32,8 @@ function whibeAnalyticsHtml(): Plugin {
     transformIndexHtml(html) {
       if (!enabled) return html
 
-      // Consent defaults MUST run before GTM. Analytics storage stays denied until the visitor
-      // accepts in the banner (choice stored under the same key as src/analytics/analytics.ts).
+      // Consent defaults MUST run before GTM. Analytics is ON by default (no banner); it is only
+      // denied if the visitor opted out via footer "Cookie settings" (same key as src/analytics/analytics.ts).
       const head = `
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -42,7 +42,7 @@ function whibeAnalyticsHtml(): Plugin {
         var stored = null;
         try { stored = window.localStorage.getItem('whibe_analytics_consent'); } catch (e) {}
         gtag('consent', 'default', {
-          analytics_storage: stored === 'granted' ? 'granted' : 'denied',
+          analytics_storage: stored === 'denied' ? 'denied' : 'granted',
           ad_storage: 'denied',
           ad_user_data: 'denied',
           ad_personalization: 'denied',

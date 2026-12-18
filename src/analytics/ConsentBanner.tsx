@@ -12,12 +12,12 @@ interface Props {
 }
 
 /**
- * Minimal analytics-consent banner. Shown until the visitor chooses; re-opened from the
- * footer "Cookie settings" link so consent can be changed or withdrawn at any time.
- * Renders nothing when analytics is disabled (local dev, or no GTM ID configured).
+ * Analytics opt-out panel. Analytics is on by default and this panel never pops up on its own;
+ * it opens only from the footer "Cookie settings" link so visitors can turn analytics off
+ * (or back on) at any time. Renders nothing when analytics is disabled (local dev, no GTM ID).
  */
 export function ConsentBanner({ privacyPolicyUrl }: Props) {
-  const [open, setOpen] = useState(() => analyticsEnabled && getStoredConsent() === null);
+  const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState<ConsentChoice | null>(() => getStoredConsent());
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export function ConsentBanner({ privacyPolicyUrl }: Props) {
           )}
           {current && (
             <span className="mt-1 block text-xs text-white/65">
-              Current choice: {current === 'granted' ? 'accepted' : 'rejected'}.
+              Currently: {current === 'denied' ? 'off' : 'on'}.
             </span>
           )}
         </p>
@@ -64,14 +64,14 @@ export function ConsentBanner({ privacyPolicyUrl }: Props) {
             onClick={() => choose('denied')}
             className="rounded-full border border-white/60 px-5 py-2 text-sm font-medium text-white transition hover:bg-white/15"
           >
-            Reject
+            Turn off
           </button>
           <button
             type="button"
             onClick={() => choose('granted')}
             className="rounded-full bg-white px-5 py-2 text-sm font-semibold text-[var(--color-whibe-ocean)] transition hover:bg-[var(--color-whibe-teal)] hover:text-white"
           >
-            Accept
+            Keep on
           </button>
         </div>
       </div>

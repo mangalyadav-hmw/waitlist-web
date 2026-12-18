@@ -10,7 +10,7 @@ their scripts to React or `index.html`.
 |---|---|
 | Consent Mode defaults + official GTM snippets (head + `noscript`), injected at build time only when `VITE_ENABLE_ANALYTICS=true` and `VITE_GTM_ID` is a real ID | `vite.config.ts` → `whibeAnalyticsHtml()` |
 | `dataLayer` helpers: page view, events, consent update/withdrawal | `src/analytics/analytics.ts` |
-| Consent banner (Accept / Reject), reopened from footer **Cookie settings** | `src/analytics/ConsentBanner.tsx`, `Footer.tsx` |
+| Analytics opt-out panel, opened only from footer **Cookie settings** (no popup) | `src/analytics/ConsentBanner.tsx`, `Footer.tsx` |
 | One page view on first load (site has no router) | `src/App.tsx` |
 | CTA + conversion events | `HeroSection.tsx`, `WaitlistForm.tsx`, `Footer.tsx` |
 | Clarity masking of the whole waitlist form (`data-clarity-mask="True"`) | `WaitlistForm.tsx` |
@@ -19,13 +19,12 @@ Local dev (`.env.development`: `VITE_ENABLE_ANALYTICS=false`) injects nothing; e
 logged with `console.debug('[analytics:disabled]', …)`.
 
 ### Consent behaviour
-- Default (before any choice): `analytics_storage=denied`, all ad signals `denied`. GA4 then sends
-  cookieless pings only (Consent Mode “advanced”); Clarity should not fire (see GTM step 4).
-- **Accept** → `gtag('consent','update',{analytics_storage:'granted'})`, Clarity `consentv2` granted,
-  `dataLayer` event `whibe_consent_update`. Stored in `localStorage['whibe_analytics_consent']`, so
-  returning visitors get `granted` already in the default command.
-- **Reject / withdraw** (footer → Cookie settings → Reject) → update to `denied`, Clarity told,
-  existing `_ga*`, `_gid`, `_clck`, `_clsk` cookies deleted.
+- **No banner (business decision, 18 Dec 2026).** Default: `analytics_storage=granted`, all ad
+  signals `denied`. GA4 and Clarity run for every visitor from the first page view.
+- **Opt-out:** footer → Cookie settings opens a small panel. **Turn off** →
+  `gtag('consent','update',{analytics_storage:'denied'})`, Clarity `consentv2` denied, existing
+  `_ga*`, `_gid`, `_clck`, `_clsk` cookies deleted, choice stored in
+  `localStorage['whibe_analytics_consent']` so later visits start denied. **Keep on** re-enables.
 - Ad storage is always denied. If you later run Google Ads conversion tracking, revisit this
   and the banner wording.
 - Decide the defaults with whoever owns privacy for Whibe (DPDP Act in India; GDPR if you target EU).
@@ -135,7 +134,7 @@ The app never strips query parameters, so UTMs reach GA4 in `page_location` on t
 
 - [ ] **GTM Preview** on https://whibe.in: one container, `whibe_virtual_page_view` → `GA4 - page_view` fires once.
 - [ ] **GA4 DebugView**: exactly one `page_view` on load, correct path/title, no duplicates.
-- [ ] Consent: before choice `analytics_storage=denied` in Preview’s Consent tab; Accept → granted, Clarity fires; Reject → stays denied, Clarity blocked; Cookie settings → Reject after Accept → `_ga`/`_clck` cookies gone.
+- [ ] Consent: no popup on load; Preview’s Consent tab shows `analytics_storage=granted`, Clarity fires; footer Cookie settings → Turn off → denied, `_ga`/`_clck` cookies gone, next reload Clarity does not fire.
 - [ ] Hero CTA → one `registration_cta_click`.
 - [ ] Successful join → one `waitlist_registration_success` (`registered`); same number again → `already_registered`.
 - [ ] Invalid number / API down → `waitlist_registration_failure` with no personal data in the payload.
