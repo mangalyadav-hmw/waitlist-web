@@ -1,5 +1,6 @@
 import { AnimatePresence } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { ConsentBanner } from '../analytics/ConsentBanner';
 import { Footer } from '../components/Footer';
 import { HeroSection } from '../components/HeroSection';
 import { JoinCelebration } from '../components/JoinCelebration';
@@ -8,6 +9,7 @@ import { RegistrationSuccess } from '../components/RegistrationSuccess';
 import { SocialProofSection } from '../components/SocialProofSection';
 import { WaitlistForm } from '../components/WaitlistForm';
 import { WhatsComingSection } from '../components/WhatsComingSection';
+import { env } from '../config/env';
 import { useWaitlistConfig } from '../hooks/useWaitlistConfig';
 import { useWaitlistStats } from '../hooks/useWaitlistStats';
 import type { WaitlistJoinStatus } from '../types/waitlist';
@@ -18,6 +20,11 @@ export function LandingPage() {
   const { stats, refresh: refreshStats } = useWaitlistStats();
   // Test-only: replays the join celebration from the button at the bottom of the page.
   const [replaying, setReplaying] = useState(false);
+  // Join flow: celebration plays over the page first; the form stays put underneath (no layout jump),
+  // and only after it ends (page back at top) does the form swap to the success card.
+  const [celebrating, setCelebrating] = useState<{ status: WaitlistJoinStatus; fullName: string } | null>(
+    null,
+  );
   const [success, setSuccess] = useState<{ status: WaitlistJoinStatus; fullName: string } | null>(
     null,
   );
@@ -87,7 +94,7 @@ export function LandingPage() {
           <WaitlistForm
             privacyPolicyUrl={content.privacyPolicyUrl}
             onSuccess={(payload) => {
-              setSuccess(payload);
+              setCelebrating(payload);
               void refreshStats();
             }}
           />
@@ -96,6 +103,7 @@ export function LandingPage() {
 
       <Footer content={content} />
 
+      <ConsentBanner privacyPolicyUrl={content.privacyPolicyUrl ?? env.privacyPolicyUrl} />
       <div className="flex justify-center pb-10">
         <button
           type="button"
@@ -107,7 +115,18 @@ export function LandingPage() {
       </div>
 
       <AnimatePresence>
-        {replaying && <JoinCelebration firstName="friend" onDone={() => setReplaying(false)} />}
+        {replaying && <JoinCelebration key="replay" firstName="friend" onDone={() => setReplaying(false)} />}
+        {celebrating && (
+          <JoinCelebration
+            key="join"
+            firstName={celebrating.fullName.split(' ')[0] || 'friend'}
+            alreadyJoined={celebrating.status === 'ALREADY_REGISTERED'}
+            onDone={() => {
+              setSuccess(celebrating);
+              setCelebrating(null);
+            }}
+          />
+        )}
       </AnimatePresence>
     </div>
   );

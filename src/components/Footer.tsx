@@ -1,3 +1,4 @@
+import { analyticsEnabled, openConsentSettings, trackEvent } from '../analytics/analytics';
 import { env } from '../config/env';
 import type { WaitlistPublicContent } from '../types/waitlist';
 import { WhibeWordmark } from './ui/WhibeWordmark';
@@ -23,9 +24,24 @@ export function Footer({ content }: Props) {
             Terms &amp; Conditions
           </a>
           {content.supportEmail && (
-            <a href={`mailto:${content.supportEmail}`} className="hover:text-white">
+            <a
+              href={`mailto:${content.supportEmail}`}
+              className="hover:text-white"
+              onClick={() =>
+                trackEvent('contact_cta_click', {
+                  button_name: 'support_email',
+                  button_location: 'footer',
+                  destination_type: 'email',
+                })
+              }
+            >
               {content.supportEmail}
             </a>
+          )}
+          {analyticsEnabled && (
+            <button type="button" onClick={openConsentSettings} className="hover:text-white">
+              Cookie settings
+            </button>
           )}
         </nav>
       </div>

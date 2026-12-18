@@ -3,11 +3,21 @@ import { parsePhoneNumber } from 'libphonenumber-js';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import PhoneInput from 'react-phone-number-input';
+import { trackEvent, type AnalyticsEventParams } from '../analytics/analytics';
 import { joinWaitlist } from '../api/waitlist.api';
 import { env } from '../config/env';
 import { waitlistFormSchema, type WaitlistFormValues } from '../schemas/waitlist.schema';
 import type { WaitlistJoinStatus } from '../types/waitlist';
 import { ApiError } from '../api/http';
+
+/** Generic failure category only — never the server message or anything the visitor typed. */
+function failureParams(err: unknown): Pick<AnalyticsEventParams, 'error_type' | 'status_code'> {
+  if (!(err instanceof ApiError)) return { error_type: 'unknown' };
+  const status = err.statusCode ?? 0;
+  if (status === 0) return { error_type: 'network', status_code: 0 };
+  if (status >= 500) return { error_type: 'server', status_code: status };
+  return { error_type: 'rejected', status_code: status };
+}
 
 interface Props {
   disabled?: boolean;
@@ -39,6 +49,7 @@ export function WaitlistForm({ disabled, privacyPolicyUrl, onSuccess }: Props) {
       const parsed = parsePhoneNumber(values.phone);
       if (!parsed) {
         setSubmitError('Enter a valid mobile number.');
+        trackEvent('waitlist_registration_failure', { form_type: 'waitlist', error_type: 'validation' });
         return;
       }
       const result = await joinWaitlist({
@@ -48,17 +59,25 @@ export function WaitlistForm({ disabled, privacyPolicyUrl, onSuccess }: Props) {
         marketingConsent: values.marketingConsent === true,
         source: 'WEBSITE',
       });
+      // Server has confirmed the registration. No name/number/form data goes to analytics.
+      trackEvent('waitlist_registration_success', {
+        form_type: 'waitlist',
+        registration_status: result.status === 'ALREADY_REGISTERED' ? 'already_registered' : 'registered',
+      });
       onSuccess({ status: result.status, fullName: values.fullName.trim() });
     } catch (err: unknown) {
       setSubmitError(err instanceof ApiError ? err.message : 'Something went wrong. Please try again.');
+      trackEvent('waitlist_registration_failure', { form_type: 'waitlist', ...failureParams(err) });
     }
   });
 
+  // data-clarity-mask: Microsoft Clarity never records what visitors type in this form.
   return (
     <form
       onSubmit={onSubmit}
       className="glass-panel mx-auto max-w-xl p-7 sm:p-9"
       noValidate
+      data-clarity-mask="True"
     >
       <h2 className="text-center text-2xl font-bold sm:text-3xl">Be Among the First.</h2>
       <p className="mt-2 text-center text-sm leading-relaxed text-white/80 sm:text-base">
