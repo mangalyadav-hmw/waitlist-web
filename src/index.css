@@ -26,9 +26,10 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* Phone browsers paint this behind their top/bottom bars and in overscroll:
-       top half = the gradient's top colour, bottom half = its bottom colour, so no dark strips. */
-    background: linear-gradient(180deg, #00b8c1 0 50%, #00709e 50% 100%);
+    /* Phone browsers (iPhone Safari especially) paint their status bar / toolbar and overscroll with this.
+       Top half = the gradient's exact top-edge colour on a phone screen, bottom half = its exact bottom-edge
+       colour (measured from the rendered gradient), so the bars blend into the full-screen gradient. */
+    background: linear-gradient(180deg, #00b8bf 0 50%, #007da6 50% 100%);
     background-color: #00acc1;
   }
 
@@ -47,30 +48,15 @@
     height: 100vh;
     height: 100lvh;
     z-index: -1;
-    background-image: var(--whibe-brand-gradient);
+    /* Same look as the gradient at 90% over the dark base, but fully opaque, so nothing behind it
+       (like the bar colours on html) can show through while scrolling. */
+    background-color: var(--whibe-bg-base);
+    background-image:
+      linear-gradient(rgba(0, 100, 142, 0.1), rgba(0, 100, 142, 0.1)),
+      var(--whibe-brand-gradient);
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
-    opacity: 0.9;
-  }
-
-  /* iPhone / iPad (Safari and every iOS browser): iOS paints its status bar and bottom toolbar with a flat
-     colour whenever a fixed element sits behind them, which left two plain strips. On iOS the gradient
-     scrolls with the page instead, so the real gradient shows through under the glass bars. Desktop unchanged. */
-  @supports (-webkit-touch-callout: none) {
-    body::before {
-      display: none;
-    }
-
-    body {
-      background-color: var(--whibe-bg-base);
-      background-image:
-        linear-gradient(rgba(0, 58, 80, 0.1), rgba(0, 58, 80, 0.1)),
-        var(--whibe-brand-gradient);
-      background-size: cover;
-      background-position: center top;
-      background-repeat: no-repeat;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {

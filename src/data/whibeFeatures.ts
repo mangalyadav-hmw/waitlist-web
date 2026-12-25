@@ -1,13 +1,10 @@
-import discoverPeople from '../assets/features/screens/discover-people.webp';
-import planDetail1 from '../assets/features/screens/plan-detail-1.png';
-import planDetail2 from '../assets/features/screens/plan-detail-2.png';
-import dmPlans1 from '../assets/features/screens/dm-plans-1.png';
-import dmPlans2 from '../assets/features/screens/dm-plans-2.png';
-import discover1 from '../assets/features/screens/discover-1.png';
-import discover2 from '../assets/features/screens/discover-2.png';
-import verification1 from '../assets/features/screens/verification-1.png';
-import verification2 from '../assets/features/screens/verification-2.png';
-import seenBy from '../assets/features/screens/seen-by.png';
+import discoverPeople from '../assets/features/screens/discover-people-final.webp';
+import searchKnownPeople from '../assets/features/screens/search-known-people.webp';
+import dmChat1 from '../assets/features/screens/dm-chat-1.webp';
+import dmChat2 from '../assets/features/screens/dm-chat-2.webp';
+import discoverCircles from '../assets/features/screens/discover-circles.webp';
+import plans from '../assets/features/screens/plans.webp';
+import planCard from '../assets/features/screens/plan-card.webp';
 
 export interface WhibeFeature {
   id: string;
@@ -19,7 +16,7 @@ export interface WhibeFeature {
   screens: FeatureScreen[];
 }
 
-/** One app screen, cropped out of the Figma export (width/height = file size, used to reserve space). */
+/** One app screen (full-resolution export; width/height = file size, used to reserve space). */
 export interface FeatureScreen {
   src: string;
   alt: string;
@@ -55,8 +52,7 @@ export const WHIBE_FEATURES: WhibeFeature[] = [
       'No ads. No data selling. No nonsense.',
     ],
     screens: [
-      { src: planDetail1, alt: 'Whibe plan card opened from the Plans list', width: 199, height: 438 },
-      { src: planDetail2, alt: 'Whibe plan detail with In / Out poll and join status', width: 199, height: 438 },
+      { src: searchKnownPeople, alt: 'Whibe search showing people from your contacts and connections', width: 1206, height: 2622 },
     ],
   },
   {
@@ -71,8 +67,8 @@ export const WHIBE_FEATURES: WhibeFeature[] = [
       'When the chat says “let’s play”, a plan is one tap away',
     ],
     screens: [
-      { src: dmPlans1, alt: 'Whibe group chat suggesting a pickleball plan', width: 106, height: 235 },
-      { src: dmPlans2, alt: 'Whibe plan form filled in from the chat', width: 102, height: 235 },
+      { src: dmChat1, alt: 'Whibe chat with a circle', width: 1206, height: 2622 },
+      { src: dmChat2, alt: 'Whibe group chat with members', width: 1206, height: 2622 },
     ],
   },
   {
@@ -87,8 +83,7 @@ export const WHIBE_FEATURES: WhibeFeature[] = [
       'Free to join',
     ],
     screens: [
-      { src: discover1, alt: 'Whibe Discover circles near you', width: 199, height: 435 },
-      { src: discover2, alt: 'Whibe Discover people from contacts and connections', width: 199, height: 437 },
+      { src: discoverCircles, alt: 'Whibe Discover circles near you', width: 1206, height: 2622 },
     ],
   },
   {
@@ -103,18 +98,8 @@ export const WHIBE_FEATURES: WhibeFeature[] = [
       'Duos, groups or open plans. Any size, any time.',
     ],
     screens: [
-      { src: verification1, alt: 'Whibe identity verification OTP step', width: 129, height: 284 },
-      { src: verification2, alt: 'Whibe identity verified confirmation', width: 129, height: 284 },
-    ],
-  },
-  {
-    id: 'seen-by',
-    title: 'See who’s engaged',
-    description:
-      'Hosts know who’s viewed a plan and when — so nudges and follow-ups feel human, not noisy.',
-    highlights: ['Seen-by timeline', 'Today & yesterday', 'Plan actions for hosts'],
-    screens: [
-      { src: seenBy, alt: 'Whibe seen-by list on a plan', width: 199, height: 432 },
+      { src: plans, alt: 'Whibe Plans list with group and open plans', width: 1206, height: 2622 },
+      { src: planCard, alt: 'Whibe plan card with time, place and who is joining', width: 1206, height: 2622 },
     ],
   },
 ];
