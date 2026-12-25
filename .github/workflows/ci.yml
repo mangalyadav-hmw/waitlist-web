@@ -1,0 +1,184 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: validate
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc -b --pretty false
+
+      - name: Test
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Check deploy script
+        run: |
+          set -euo pipefail
+          bash -n deploy/ci/remote-deploy.sh
+          bash deploy/ci/remote-deploy.sh --self-test
+          if grep -nE 'compose down|volume prune|system prune|docker volume rm' deploy/ci/remote-deploy.sh; then
+            echo "Deploy script contains a destructive command."
+            exit 1
+          fi
+
+  docker:
+    name: docker
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+      actions: write
+    outputs:
+      image: ${{ steps.args.outputs.image }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Resolve image arguments
+        id: args
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_PRIVACY_POLICY_URL: ${{ vars.VITE_PRIVACY_POLICY_URL }}
+          VITE_TERMS_URL: ${{ vars.VITE_TERMS_URL }}
+        run: |
+          set -euo pipefail
+          safe() {
+            local value="$1" name="$2" re='^[A-Za-z0-9:/._~?&=%@+-]+$'
+            if [[ ! "$value" =~ $re ]]; then
+              echo "Refusing unsafe build arg: ${name}" >&2
+              exit 1
+            fi
+          }
+          api="${VITE_API_BASE_URL:-/api/v1}"
+          privacy="${VITE_PRIVACY_POLICY_URL:-https://whibe.com/privacy}"
+          terms="${VITE_TERMS_URL:-https://whibe.com/terms}"
+          safe "$api" VITE_API_BASE_URL
+          safe "$privacy" VITE_PRIVACY_POLICY_URL
+          safe "$terms" VITE_TERMS_URL
+          repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          {
+            echo "api=${api}"
+            echo "privacy=${privacy}"
+            echo "terms=${terms}"
+            echo "image=ghcr.io/${repo}:${GITHUB_SHA}"
+            echo "image_main=ghcr.io/${repo}:main"
+            echo "source=https://github.com/${GITHUB_REPOSITORY}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Validate Compose
+        run: docker compose -f docker-compose.yml config >/tmp/waitlist-compose.yml
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          push: false
+          provenance: false
+          sbom: false
+          platforms: linux/amd64
+          tags: ${{ steps.args.outputs.image }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            GIT_SHA=${{ github.sha }}
+            VITE_API_BASE_URL=${{ steps.args.outputs.api }}
+            VITE_PRIVACY_POLICY_URL=${{ steps.args.outputs.privacy }}
+            VITE_TERMS_URL=${{ steps.args.outputs.terms }}
+            IMAGE_SOURCE=${{ steps.args.outputs.source }}
+
+      - name: Smoke-test the image
+        env:
+          IMAGE: ${{ steps.args.outputs.image }}
+        run: |
+          set -euo pipefail
+          docker rm -f waitlist-ci >/dev/null 2>&1 || true
+          docker run -d --name waitlist-ci -p 127.0.0.1:18080:80 "$IMAGE"
+          cleanup() { docker rm -f waitlist-ci >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+          for _ in $(seq 1 30); do
+            body="$(curl -fsS http://127.0.0.1:18080/health || true)"
+            version="$(curl -fsS http://127.0.0.1:18080/version.json || true)"
+            if [[ "$body" == *"\"sha\":\"${GITHUB_SHA}\""* && "$version" == *"\"sha\":\"${GITHUB_SHA}\""* ]]; then
+              echo "Image smoke test passed: ${body}"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs waitlist-ci >&2 || true
+          echo "Image did not serve ${GITHUB_SHA} on /health" >&2
+          exit 1
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.repository_owner }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          IMAGE: ${{ steps.args.outputs.image }}
+          IMAGE_MAIN: ${{ steps.args.outputs.image_main }}
+        run: |
+          set -euo pipefail
+          docker push "$IMAGE"
+          docker tag "$IMAGE" "$IMAGE_MAIN"
+          docker push "$IMAGE_MAIN"
+          echo "Published ${IMAGE}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Also moved the mutable ghcr.io tag :main. Deploys use the commit SHA tag only." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Allow anonymous pulls
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          pkg="${GITHUB_REPOSITORY#*/}"
+          owner="${GITHUB_REPOSITORY_OWNER}"
+          gh api --method PATCH \
+            -H "Accept: application/vnd.github+json" \
+            "/users/${owner}/packages/container/${pkg}" \
+            -f visibility=public \
+            || gh api --method PATCH \
+              -H "Accept: application/vnd.github+json" \
+              "/user/packages/container/${pkg}" \
+              -f visibility=public

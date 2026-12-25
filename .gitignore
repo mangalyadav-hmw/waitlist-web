@@ -32,3 +32,6 @@ deploy/connect.env
 *.njsproj
 *.sln
 *.sw?
+
+# Local DB dumps (may contain production data)
+backups/

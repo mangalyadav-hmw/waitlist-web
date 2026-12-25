@@ -1,0 +1,261 @@
+name: CD
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      git_sha:
+        description: Commit SHA already published by CI. Leave empty to deploy the current main tip.
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-waitlist
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.meta.outputs.sha }}
+      image: ${{ steps.meta.outputs.image }}
+      require_main_tip: ${{ steps.meta.outputs.require_main_tip }}
+      should_deploy: ${{ steps.meta.outputs.should_deploy }}
+      actor: ${{ steps.meta.outputs.actor }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Decide whether to deploy
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_SHA: ${{ github.event.inputs.git_sha }}
+          CI_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          CI_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          CI_EVENT: ${{ github.event.workflow_run.event }}
+          CI_SHA: ${{ github.event.workflow_run.head_sha }}
+          TRIGGERING_ACTOR: ${{ github.event.workflow_run.triggering_actor.login }}
+        run: |
+          set -euo pipefail
+          valid_sha() { [[ "${1:-}" =~ ^[0-9a-f]{40}$ ]]; }
+
+          if [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            if [[ "$CI_CONCLUSION" != "success" ]]; then
+              {
+                echo "## Deployment blocked"
+                echo "CI concluded \`${CI_CONCLUSION:-unknown}\` for \`${CI_SHA:-unknown}\`."
+                echo "The production server was not contacted."
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            if [[ "$CI_BRANCH" != "main" || "$CI_EVENT" != "push" ]]; then
+              {
+                echo "## Deployment skipped"
+                echo "CI on \`${CI_BRANCH:-unknown}\` was a \`${CI_EVENT:-unknown}\` event."
+                echo "Production deploy runs only after a successful push to main."
+              } >> "$GITHUB_STEP_SUMMARY"
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            valid_sha "$CI_SHA" || { echo "CI SHA is not a commit id" >&2; exit 1; }
+            sha="$CI_SHA"
+            require=1
+            actor="${TRIGGERING_ACTOR:-$GITHUB_ACTOR}"
+          else
+            sha="${INPUT_SHA:-}"
+            actor="$GITHUB_ACTOR"
+            if [[ -z "$sha" ]]; then
+              sha="$(git rev-parse origin/main)"
+              require=1
+            else
+              valid_sha "$sha" || { echo "git_sha must be a 40-character lowercase hex commit" >&2; exit 1; }
+              require=0
+            fi
+          fi
+
+          git cat-file -e "${sha}^{commit}" || {
+            echo "Commit ${sha} is not available on main." >&2
+            exit 1
+          }
+          git merge-base --is-ancestor "$sha" origin/main || {
+            echo "Refusing ${sha}: it is not on main." >&2
+            exit 1
+          }
+
+          repo="$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')"
+          image="ghcr.io/${repo}:${sha}"
+          {
+            echo "sha=${sha}"
+            echo "image=${image}"
+            echo "require_main_tip=${require}"
+            echo "should_deploy=true"
+            echo "actor=${actor}"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## Deployment selected"
+            echo "- Commit: \`${sha}\`"
+            echo "- Image: \`${image}\`"
+            echo "- Triggered by: ${actor}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy:
+    name: deploy
+    needs: preflight
+    if: needs.preflight.result == 'success' && needs.preflight.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.preflight.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Skip if a newer main commit exists
+        id: guard
+        env:
+          GIT_SHA: ${{ needs.preflight.outputs.sha }}
+          REQUIRE_MAIN_TIP: ${{ needs.preflight.outputs.require_main_tip }}
+        run: |
+          set -euo pipefail
+          echo "skipped=false" >> "$GITHUB_OUTPUT"
+          if [[ "$REQUIRE_MAIN_TIP" != "1" ]]; then
+            exit 0
+          fi
+          git fetch --no-tags origin main
+          tip="$(git rev-parse origin/main)"
+          if [[ "$tip" != "$GIT_SHA" ]]; then
+            {
+              echo "## Deployment skipped"
+              echo "main is \`${tip}\`. This run is \`${GIT_SHA}\`."
+              echo "The newer commit keeps the production slot. The server was not contacted."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "skipped=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Require deployment secrets
+        if: steps.guard.outputs.skipped != 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          missing=()
+          [[ -n "${SSH_HOST:-}" ]] || missing+=(SSH_HOST)
+          [[ -n "${SSH_USER:-}" ]] || missing+=(SSH_USER)
+          [[ -n "${SSH_KEY:-}" ]] || missing+=(SSH_PRIVATE_KEY)
+          if ((${#missing[@]})); then
+            {
+              echo "## Deployment failed before production was contacted"
+              echo "Missing GitHub Actions secrets: \`${missing[*]}\`."
+              echo "Add them to the \`production\` environment, then run the CD workflow manually."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Record start
+        if: steps.guard.outputs.skipped != 'true'
+        run: echo "started_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Deploy the published image
+        if: steps.guard.outputs.skipped != 'true'
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PORT: ${{ vars.SSH_PORT }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          GHCR_USERNAME: ${{ vars.GHCR_USERNAME }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ needs.preflight.outputs.image }}
+          GIT_SHA: ${{ needs.preflight.outputs.sha }}
+          APP_DIR: ${{ vars.DEPLOY_APP_DIR }}
+          PUBLIC_BASE_URL: ${{ vars.PUBLIC_BASE_URL }}
+          WAITLIST_WEB_ROOT: ${{ vars.WAITLIST_WEB_ROOT }}
+          REQUIRE_MAIN_TIP: ${{ needs.preflight.outputs.require_main_tip }}
+          DEPLOYED_BY: ${{ needs.preflight.outputs.actor }}
+        run: |
+          set -euo pipefail
+          umask 077
+          port="${SSH_PORT:-22}"
+          [[ "$port" =~ ^[0-9]+$ ]] || { echo "SSH_PORT must be numeric" >&2; exit 1; }
+          [[ "$SSH_HOST" =~ ^[A-Za-z0-9._:-]+$ ]] || { echo "SSH_HOST contains unsupported characters" >&2; exit 1; }
+          [[ "$SSH_USER" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "SSH_USER contains unsupported characters" >&2; exit 1; }
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh_opts=(-i "$HOME/.ssh/deploy_key" -p "$port" -o IdentitiesOnly=yes -o ServerAliveInterval=30)
+          if [[ -n "${SSH_KNOWN_HOSTS:-}" ]]; then
+            printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
+            ssh_opts+=(-o StrictHostKeyChecking=yes -o UserKnownHostsFile="$HOME/.ssh/known_hosts")
+          else
+            ssh_opts+=(-o StrictHostKeyChecking=accept-new)
+          fi
+          token="${GHCR_PULL_TOKEN:-$GITHUB_TOKEN}"
+          user="${GHCR_USERNAME:-$GITHUB_REPOSITORY_OWNER}"
+          subject="$(git log -1 --format=%s "$GIT_SHA")"
+          {
+            echo "## Production deployment"
+            echo "- Repository: ${GITHUB_REPOSITORY}"
+            echo "- Branch: main"
+            echo "- Commit: \`${GIT_SHA}\`"
+            echo "- Message: ${subject}"
+            echo "- Triggered by: ${DEPLOYED_BY}"
+            echo "- Image: \`${IMAGE}\`"
+            echo "- Started: ${started_at}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          set +e
+          {
+            printf 'export %s=%q\n' \
+              GIT_SHA "$GIT_SHA" \
+              IMAGE "$IMAGE" \
+              GHCR_PULL_TOKEN "$token" \
+              GHCR_USERNAME "$user" \
+              APP_DIR "${APP_DIR:-}" \
+              PUBLIC_BASE_URL "${PUBLIC_BASE_URL:-}" \
+              WAITLIST_WEB_ROOT "${WAITLIST_WEB_ROOT:-}" \
+              REQUIRE_MAIN_TIP "${REQUIRE_MAIN_TIP:-1}" \
+              DEPLOYED_BY "${DEPLOYED_BY:-unknown}"
+            cat deploy/ci/remote-deploy.sh
+          } | ssh "${ssh_opts[@]}" "${SSH_USER}@${SSH_HOST}" bash -s | tee deploy.log
+          ssh_status=${PIPESTATUS[1]}
+          set -e
+
+          if [[ "$ssh_status" -eq 0 ]] && grep -q 'DEPLOY_RESULT=success' deploy.log; then
+            echo "- Result: success" >> "$GITHUB_STEP_SUMMARY"
+            echo "- Finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ "$ssh_status" -eq 0 ]] && grep -q 'DEPLOY_RESULT=skipped' deploy.log; then
+            echo "- Result: skipped because a newer main commit exists" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          rollback="$(grep -E 'ROLLBACK_STATUS=' deploy.log | tail -n 1 || true)"
+          {
+            echo "- Result: failed"
+            echo "- SSH status: ${ssh_status}"
+            echo "- ${rollback:-ROLLBACK_STATUS=unknown}"
+            echo "- Finished: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "\`restored\` means the previous release is serving again. \`not_needed\` means the live release was not replaced. \`failed\` means automatic restore did not finish."
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit 1
