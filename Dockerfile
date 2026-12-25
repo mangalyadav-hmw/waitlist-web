@@ -24,9 +24,18 @@ RUN npm run build
 
 FROM nginx:1.27-alpine
 
+ARG GIT_SHA=dev
+ARG IMAGE_SOURCE=
+
+LABEL org.opencontainers.image.revision="${GIT_SHA}"
+LABEL org.opencontainers.image.source="${IMAGE_SOURCE}"
+
 ENV CONNECT_UPSTREAM=host.docker.internal:3000
 
 COPY docker/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
+
+RUN printf '{"status":"ok","sha":"%s"}\n' "${GIT_SHA}" > /usr/share/nginx/html/health \
+ && printf '{"sha":"%s"}\n' "${GIT_SHA}" > /usr/share/nginx/html/version.json
 
 EXPOSE 80

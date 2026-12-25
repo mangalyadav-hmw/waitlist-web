@@ -18,4 +18,7 @@ export const env = {
   termsUrl: (import.meta.env.VITE_TERMS_URL as string | undefined)?.trim(),
   /** True only when VITE_ENABLE_ANALYTICS=true and a real GTM container ID is set. */
   analyticsEnabled: import.meta.env.VITE_ENABLE_ANALYTICS === 'true' && gtmIdValid,
+  /** When true, waitlist config/stats/join come from src/data/waitlist.json instead of Connect. */
+  useWaitlistJson:
+    String(import.meta.env.VITE_USE_WAITLIST_JSON ?? '').trim().toLowerCase() === 'true',
 } as const;

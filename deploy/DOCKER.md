@@ -40,7 +40,16 @@ docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/c
 free -h && df -h
 ```
 
-Typical causes on a **small EC2** (~2 GB RAM, ~8 GB disk):
+Typical causes on a **small EC2** (~1 GB RAM, **8 GB** disk):
+
+- **Disk full (`df` shows 100% on `/`)** — Redis logs `No space left on device`; Postgres/Redis healthchecks fail; `/api/v1/public/waitlist/config` returns **500**. On whibe.in this often comes from an oversized **Mongo** container JSON log under `/var/lib/docker/containers/`. Quick fix on the server:
+
+  ```bash
+  cd ~/waitlist-web
+  bash deploy/repair-whibe-api.sh
+  ```
+
+  Longer term: grow the EBS volume (≥20 GB recommended), enable Docker log rotation (`/etc/docker/daemon.json` — the repair script does this once), and avoid `docker build` on the instance (pull prebuilt images only).
 
 - **OOM** — NestJS + Postgres + Redis + Mongo exceeds memory on **~1 GB** instances. Add **2 GB swap** or use a larger instance.
 - **`ConversationModel` / Mongoose boot error** — the bundled Connect image needs **MongoDB** (compose stack includes it). `git pull` and `docker compose -f deploy/docker-compose.connect-waitlist.yml --env-file deploy/connect.env up -d`.

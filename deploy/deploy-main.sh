@@ -13,7 +13,7 @@ set -euo pipefail
 TARGET="${1:-ubuntu@15.252.233.55}"
 GTM_ID="GTM-TX74GZM3"
 SSH_OPTS=(-o StrictHostKeyChecking=accept-new)
-SSH_KEY="${SSH_KEY:-/z/Keys/whibe.in_key.pem}"
+SSH_KEY="${SSH_KEY:-/z/Keys/Whibe.in_key.pem}"
 if [[ ! -f "$SSH_KEY" ]]; then
   echo "SSH key not found: $SSH_KEY (set SSH_KEY=/path/to/key.pem)" >&2; exit 1
 fi
