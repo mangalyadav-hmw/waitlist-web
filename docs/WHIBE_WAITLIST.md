@@ -31,6 +31,8 @@
 
    Keep **Connect** running (`pnpm start:prod` or `pnpm start:dev` with enough Node heap). If `nest start --watch` runs out of memory, use `NODE_OPTIONS=--max-old-space-size=8192 pnpm exec nest build && pnpm start:prod`.
 
+   To run the site without Connect, set `VITE_USE_WAITLIST_JSON=true` in `.env.development` and restart Vite. Config, stats, and join then come from `src/data/waitlist.json`. Set the flag to `false` to use the live API again.
+
 ## API
 
 | Method | Path | Auth |

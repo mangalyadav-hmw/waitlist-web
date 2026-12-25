@@ -1,0 +1,27 @@
+{
+  "config": {
+    "launchAtUtc": "2027-03-01T04:30:00.000Z",
+    "launchTimezone": "Asia/Kolkata",
+    "countdownVisible": true,
+    "registrationEnabled": true,
+    "content": {
+      "heroHeadline": "Something Better Is Coming.",
+      "heroSubtitle": "Join the Whibe waitlist and be among the first to experience a more meaningful way to connect.",
+      "missionQuote": "We believe social media should bring us closer to people, not keep us glued to screens. It should help us discover people we genuinely connect with, build our own circles, and make more of life happen beyond the feed. Whibe is built for that.",
+      "founderName": "Mann Patel",
+      "tagline": "Find your people. Build your circle. Live your world.",
+      "privacyPolicyUrl": "https://whibe.com/privacy",
+      "termsUrl": "https://whibe.com/terms"
+    }
+  },
+  "stats": {
+    "totalRegistrations": 1,
+    "joinedLast24Hours": 0,
+    "recentJoiners": [
+      {
+        "displayName": "Mann P.",
+        "joinedAtUtc": "2026-12-18T08:49:16.819Z"
+      }
+    ]
+  }
+}
